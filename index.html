@@ -354,6 +354,12 @@ footer .copy{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);t
 </div></section>
 
   <section id="faq"><div class="wrap">
+    <style>
+  #faq .doc{counter-reset:q}
+  #faq .doc h3::before{counter-increment:q;content:counter(q) ". "}
+  #faq .doc p{color:#cfc8ff}
+  #faq .doc p::before{content:"Ans: ";color:#c6f432;font-weight:700}
+    </style>
   <h2>Questions</h2>
   <div class="doc">
     <h3>Where is my ticket?</h3><p>It shows on screen after payment and is emailed to you. Tap My Tickets any time to open it again.</p>
