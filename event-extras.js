@@ -15,8 +15,8 @@
   }
   var share = btn("Share on WhatsApp");
   var dir = btn("Get directions");
-  share.style.cssText = "flex:1;min-width:150px;background:#c6f432;border-color:#c6f432;color:#15122b";
-dir.style.cssText = "flex:1;min-width:150px;background:#6c3cf0;border-color:#6c3cf0;color:#fff";
+  share.style.cssText = "flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;text-align:center;background:#c6f432;border-color:#c6f432;color:#15122b";
+dir.style.cssText = "flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;text-align:center;background:#6c3cf0;border-color:#6c3cf0;color:#fff";
   var evh = en.parentNode;
   evh.parentNode.insertBefore(box, evh.nextSibling);
   function update() {
