@@ -20,7 +20,7 @@
     "#slz-box a{display:block;text-align:center;text-decoration:none;font-weight:600;" +
     "padding:11px;border-radius:8px;margin-top:8px;border:2px solid #f5f3ff;color:#f5f3ff}" +
     "#slz-box a.main{background:#c6f432;border-color:#c6f432;color:#15122b}";
-  document.head.appendChild(css);
+  document.head.appendChild(css);document.body.style.paddingBottom = "72px";
 
   var box = document.createElement("div");
   box.id = "slz-box";
