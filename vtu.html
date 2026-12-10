@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airtime and Data | Slotz</title>
+<meta name="description" content="Buy airtime and data for MTN, Airtel, Glo and 9mobile. Pay securely and get it in seconds.">
+<meta name="theme-color" content="#15122b">
+<style>
+  :root{--bg:#15122b;--card:#211d3f;--line:#37306b;--text:#f5f3ff;--muted:#a9a3cc;--purple:#6c3cf0;--lime:#c6f432;--coral:#ff5c6c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    padding-bottom:env(safe-area-inset-bottom,0px)}
+  header{padding:16px 20px;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:12px;
+    padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  header a{color:var(--purple);font-weight:800;font-size:28px;text-decoration:none;letter-spacing:-.03em}
+  header a span{color:var(--coral)}
+  header small{color:var(--muted);font-weight:600}
+  main{max-width:480px;margin:0 auto;padding:22px 20px 60px}
+  h1{font-size:28px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
+  .muted{color:var(--muted);font-size:14px}
+  #mode{background:var(--coral);color:#15122b;font-weight:700;border-radius:10px;padding:8px 12px;margin:14px 0;font-size:14px}
+  label{display:block;font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:600}
+  input,select{width:100%;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;
+    padding:14px;font:inherit;font-size:16px}
+  input:focus,select:focus{outline:none;border-color:var(--purple)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{flex:1;min-width:56px;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;
+    padding:12px 4px;font:700 14px inherit;font-family:inherit;cursor:pointer;text-align:center}
+  .chip[aria-pressed="true"]{border-color:var(--lime);background:#2c2750}
+  .tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-top:18px;border:2px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;color:var(--muted);font:700 15px inherit;font-family:inherit;padding:11px;border-radius:10px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--purple);color:#fff}
+  .sum{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 16px;margin-top:22px}
+  .sum div{display:flex;justify-content:space-between;padding:9px 0;color:var(--muted)}
+  .sum div.total{border-top:2px dashed var(--line);color:var(--text);font-weight:800;font-size:18px}
+  .pay{width:100%;margin-top:18px;background:var(--lime);color:#15122b;border:0;border-radius:14px;padding:16px;
+    font:800 17px inherit;font-family:inherit;cursor:pointer}
+  .pay:disabled{opacity:.5;cursor:not-allowed}
+  .err{color:#ff8a96;min-height:22px;margin:10px 0 0;font-size:14px}
+  .secure{text-align:center;margin-top:14px}
+  #result{text-align:center;padding-top:24px}
+  #result .big{font-size:64px;line-height:1}
+  #result h2{margin:14px 0 6px;font-size:24px}
+  #result .ref{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin:18px 0;font-size:13px;color:var(--muted);word-break:break-all}
+  .ghost{display:inline-block;background:none;color:var(--text);border:2px solid var(--text);border-radius:14px;padding:12px 22px;
+    font:700 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+  .spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--lime);border-radius:50%;margin:0 auto;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">Slotz<span>.</span></a><small>Airtime and Data</small></header>
+<main>
+
+<section id="form">
+  <h1>Top up in seconds</h1>
+  <p class="muted">MTN, Airtel, Glo and 9mobile. Pay securely and it goes straight to the number.</p>
+  <div id="mode" hidden>TEST MODE: no real airtime or data is sent.</div>
+
+  <label>Network</label>
+  <div class="row" id="nets"></div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" id="tabAirtime" role="tab" aria-selected="true">Airtime</button>
+    <button type="button" id="tabData" role="tab" aria-selected="false">Data</button>
+  </div>
+
+  <label for="phone">Phone number</label>
+  <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0801 234 5678" maxlength="16">
+
+  <div id="airtimeBox">
+    <label>Amount</label>
+    <div class="row" id="quick"></div>
+    <input id="amount" type="number" inputmode="numeric" placeholder="Or type an amount" style="margin-top:8px">
+  </div>
+
+  <div id="dataBox" hidden>
+    <label for="plan">Data plan</label>
+    <select id="plan"><option value="">Loading plans...</option></select>
+  </div>
+
+  <label for="email">Email for your receipt</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+  <div class="sum">
+    <div><span id="sumLabel">Amount</span><span id="sumPrice">N0</span></div>
+    <div><span>Service fee</span><span id="sumFee">N0</span></div>
+    <div class="total"><span>Total</span><span id="sumTotal">N0</span></div>
+  </div>
+
+  <button type="button" class="pay" id="pay" disabled>Pay</button>
+  <p class="err" id="err" role="alert"></p>
+  <p class="muted secure">Payments are handled by Paystack. We never see your card details.</p>
+</section>
+
+<section id="result" hidden>
+  <div id="resIcon" class="big"></div>
+  <h2 id="resTitle"></h2>
+  <p class="muted" id="resText"></p>
+  <div class="ref" id="resRef"></div>
+  <button type="button" class="ghost" id="again">Buy again</button>
+</section>
+
+</main>
+<script src="https://js.paystack.co/v2/inline.js"></script>
+<script>
+/* ===== SETTINGS: paste your two values here ===== */
+var VTU_API = "PASTE_WEB_APP_URL_HERE";      // the Apps Script Web app URL ending in /exec
+var PAYSTACK_PK = "PASTE_PAYSTACK_PUBLIC_KEY_HERE";   // pk_test_... while testing, pk_live_... later
+/* ================================================= */
+(function () {
+  var N = "\u20a6";
+  var NETS = [["mtn", "MTN"], ["airtel", "Airtel"], ["glo", "Glo"], ["9mobile", "9mobile"]];
+  var QUICK = [100, 200, 500, 1000, 2000];
+  var s = { net: "mtn", type: "airtime", fee: 0, min: 50, max: 10000, plans: [], busy: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return N + Number(n || 0).toLocaleString("en-NG"); };
+
+  function api(body) {
+    return fetch(VTU_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function err(m) { $("err").textContent = m || ""; }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+
+  function drawChips(box, items, current, onPick) {
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = it[1];
+      b.setAttribute("aria-pressed", String(it[0] === current));
+      b.onclick = function () { onPick(it[0]); };
+      box.appendChild(b);
+    });
+  }
+  function drawNets() { drawChips($("nets"), NETS, s.net, function (v) { s.net = v; drawNets(); if (s.type === "data") loadPlans(); summary(); }); }
+  function drawQuick() {
+    var cur = Number($("amount").value);
+    drawChips($("quick"), QUICK.map(function (q) { return [q, N + q.toLocaleString("en-NG")]; }), cur, function (v) {
+      $("amount").value = v; drawQuick(); summary();
+    });
+  }
+
+  function setType(t) {
+    s.type = t;
+    $("tabAirtime").setAttribute("aria-selected", String(t === "airtime"));
+    $("tabData").setAttribute("aria-selected", String(t === "data"));
+    $("airtimeBox").hidden = t !== "airtime";
+    $("dataBox").hidden = t !== "data";
+    if (t === "data") loadPlans();
+    summary();
+  }
+
+  function loadPlans() {
+    var net = s.net;
+    $("plan").innerHTML = "<option value=''>Loading plans...</option>";
+    s.plans = [];
+    api({ action: "plans", network: net }).then(function (r) {
+      if (net !== s.net) return;
+      if (!r.ok) { $("plan").innerHTML = "<option value=''>No plans right now</option>"; err(r.error); return; }
+      s.plans = r.plans;
+      $("plan").innerHTML = "<option value=''>Choose a plan</option>" + r.plans.map(function (p) {
+        return "<option value='" + p.code + "'>" + p.name.replace(/</g, "&lt;") + " - " + money(p.price) + "</option>";
+      }).join("");
+      summary();
+    }).catch(function () { $("plan").innerHTML = "<option value=''>Could not load plans</option>"; });
+  }
+
+  function price() {
+    if (s.type === "airtime") return Math.round(Number($("amount").value)) || 0;
+    var code = $("plan").value, p = 0;
+    s.plans.forEach(function (x) { if (x.code === code) p = x.price; });
+    return p;
+  }
+  function summary() {
+    var p = price();
+    $("sumLabel").textContent = s.type === "airtime" ? "Airtime" : "Data plan";
+    $("sumPrice").textContent = money(p);
+    $("sumFee").textContent = money(p ? s.fee : 0);
+    $("sumTotal").textContent = money(p ? p + s.fee : 0);
+    $("pay").textContent = p ? "Pay " + money(p + s.fee) : "Pay";
+    $("pay").disabled = !p || s.busy;
+  }
+
+  function show(which) { $("form").hidden = which !== "form"; $("result").hidden = which !== "result"; window.scrollTo(0, 0); }
+
+  function result(icon, title, text, ref, spinning) {
+    show("result");
+    $("resIcon").innerHTML = spinning ? "<div class='spin'></div>" : icon;
+    $("resTitle").textContent = title;
+    $("resText").textContent = text;
+    $("resRef").textContent = ref ? "Order: " + ref : "";
+    $("again").hidden = !!spinning;
+  }
+  function render(r) {
+    if (r.status === "delivered") {
+      result("\u2705", "Sent!", money(r.amount) + " " + (r.type === "data" ? "data" : "airtime") + " delivered to " + r.phone + ".", r.order);
+      store("vtu-last", ""); return true;
+    }
+    if (r.status === "refund_due" || r.status === "refunded") {
+      result("\u26a0\ufe0f", "We could not deliver it", r.message + " Keep your order number and contact Slotz support if you need help.", r.order);
+      store("vtu-last", ""); return true;
+    }
+    result("", "Processing...", r.message || "Please wait.", r.order, true);
+    return false;
+  }
+  function poll(order, n) {
+    if (n > 40) { result("\u23f3", "Still processing", "This is taking longer than usual. You do not need to pay again. Check back later with your order number.", order); return; }
+    setTimeout(function () {
+      api({ action: "status", order: order }).then(function (r) {
+        if (!r.ok) { poll(order, n + 1); return; }
+        if (!render(r)) poll(order, n + 1);
+      }).catch(function () { poll(order, n + 1); });
+    }, 4000);
+  }
+  function finish(order, payRef) {
+    store("vtu-last", order);
+    result("", "Confirming your payment...", "Please do not close this page.", order, true);
+    api({ action: "fulfill", order: order, paystack_ref: payRef }).then(function (r) {
+      if (!r.ok) { result("\u26a0\ufe0f", "We are still confirming", (r.error || "Please wait.") + " If you were charged, your order will complete shortly or be refunded.", order); return; }
+      if (!render(r)) poll(order, 0);
+    }).catch(function () {
+      result("\u26a0\ufe0f", "Connection problem", "Your payment may have gone through. Your order will be completed or refunded automatically.", order);
+    });
+  }
+
+  function pay() {
+    err("");
+    if (s.busy) return;
+    var phone = $("phone").value.trim(), email = $("email").value.trim();
+    var body = { action: "create_order", network: s.net, type: s.type, phone: phone, email: email };
+    if (s.type === "airtime") body.amount = Number($("amount").value); else body.plan = $("plan").value;
+    s.busy = true; summary(); $("pay").textContent = "Please wait...";
+    store("vtu-phone", phone); store("vtu-email", email);
+    api(body).then(function (o) {
+      if (!o.ok) { s.busy = false; summary(); err(o.error); return; }
+      var popup = new PaystackPop();
+      popup.newTransaction({
+        key: PAYSTACK_PK, email: o.email, amount: o.amount_kobo, currency: "NGN",
+        reference: o.order, metadata: { order: o.order },
+        onSuccess: function (tx) { s.busy = false; finish(o.order, (tx && (tx.reference || tx.trxref)) || o.order); },
+        onCancel: function () { s.busy = false; summary(); err("Payment cancelled. You were not charged."); }
+      });
+    }).catch(function () { s.busy = false; summary(); err("Connection problem. Please try again."); });
+  }
+
+  $("tabAirtime").onclick = function () { setType("airtime"); };
+  $("tabData").onclick = function () { setType("data"); };
+  $("plan").onchange = summary;
+  $("amount").oninput = function () { drawQuick(); summary(); };
+  $("pay").onclick = pay;
+  $("again").onclick = function () { s.busy = false; show("form"); summary(); };
+
+  $("phone").value = load("vtu-phone");
+  $("email").value = load("vtu-email");
+  drawNets(); drawQuick(); summary();
+
+  api({ action: "config" }).then(function (c) {
+    if (!c.ok) return;
+    s.fee = c.fee; s.min = c.minAirtime; s.max = c.maxAirtime;
+    $("mode").hidden = c.mode !== "sandbox";
+    summary();
+  }).catch(function () {});
+
+  var last = load("vtu-last");     // pick up an order that was still processing
+  if (last) api({ action: "status", order: last }).then(function (r) {
+    if (r.ok && r.status !== "created" && !render(r)) poll(last, 0);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
