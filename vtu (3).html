@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airtime, Data and Bills | Slotz</title>
+<meta name="description" content="Buy airtime, data, electricity tokens and TV subscriptions. Pay securely and get a receipt by email.">
+<meta name="theme-color" content="#15122b">
+<style>
+  :root{--bg:#15122b;--card:#211d3f;--line:#37306b;--text:#f5f3ff;--muted:#a9a3cc;--purple:#6c3cf0;--lime:#c6f432;--coral:#ff5c6c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    padding-bottom:env(safe-area-inset-bottom,0px)}
+  header{padding:16px 20px;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:12px;
+    padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  header a{color:var(--purple);font-weight:800;font-size:28px;text-decoration:none;letter-spacing:-.03em}
+  header a span{color:var(--coral)}
+  header small{color:var(--muted);font-weight:600}
+  main{max-width:480px;margin:0 auto;padding:22px 20px 60px}
+  h1{font-size:28px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
+  .muted{color:var(--muted);font-size:14px}
+  #mode{background:var(--coral);color:#15122b;font-weight:700;border-radius:10px;padding:8px 12px;margin:14px 0;font-size:14px}
+  label{display:block;font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:600}
+  input,select{width:100%;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;
+    padding:14px;font:inherit;font-size:16px}
+  input:focus,select:focus{outline:none;border-color:var(--purple)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{flex:1;min-width:56px;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;
+    padding:12px 4px;font-weight:700;font-size:14px;font-family:inherit;line-height:1.2;cursor:pointer;text-align:center}
+  .chip[aria-pressed="true"]{border-color:var(--lime);background:#2c2750}
+  .tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-top:18px;border:2px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;color:var(--muted);font-weight:700;font-size:13px;font-family:inherit;line-height:1.2;padding:11px 2px;border-radius:10px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--purple);color:#fff}
+  .sum{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 16px;margin-top:22px}
+  .sum div{display:flex;justify-content:space-between;padding:9px 0;color:var(--muted)}
+  .sum div.total{border-top:2px dashed var(--line);color:var(--text);font-weight:800;font-size:18px}
+  .pay{width:100%;margin-top:18px;background:var(--lime);color:#15122b;border:0;border-radius:14px;padding:16px;
+    font-weight:800;font-size:17px;font-family:inherit;line-height:1.2;cursor:pointer}
+  .pay:disabled{opacity:.5;cursor:not-allowed}
+  .err{color:#ff8a96;min-height:22px;margin:10px 0 0;font-size:14px}
+  .secure{text-align:center;margin-top:14px}
+  #result{text-align:center;padding-top:24px}
+  #result .big{font-size:64px;line-height:1}
+  #result h2{margin:14px 0 6px;font-size:24px}
+  #result .ref{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin:18px 0;font-size:13px;color:var(--muted);word-break:break-all}
+  .ghost{display:inline-block;background:none;color:var(--text);border:2px solid var(--text);border-radius:14px;padding:12px 22px;
+    font-weight:700;font-size:15px;font-family:inherit;line-height:1.2;cursor:pointer;text-decoration:none}
+  .spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--lime);border-radius:50%;margin:0 auto;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .info{background:var(--card);border:2px solid var(--lime);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:14px}
+  .info b{display:block;font-size:16px;margin-bottom:2px}
+  .small{background:none;color:var(--text);border:2px solid var(--line);border-radius:12px;padding:11px 16px;margin-top:10px;
+    font-weight:700;font-size:14px;font-family:inherit;line-height:1.2;cursor:pointer}
+  .token{font:700 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--card);border:2px dashed var(--lime);
+    border-radius:14px;padding:16px;margin:16px 0 8px;word-break:break-all;color:var(--lime)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">Slotz<span>.</span></a><small>Airtime, data and bills</small></header>
+<main>
+
+<section id="form">
+  <h1>Pay for anything, fast</h1>
+  <p class="muted">Airtime, data, electricity and TV. Pay securely and get a receipt by email.</p>
+  <div id="mode" hidden>TEST MODE: nothing real is sent or charged.</div>
+
+  <div class="tabs" role="tablist" id="svc">
+    <button type="button" data-svc="airtime" role="tab" aria-selected="true">Airtime</button>
+    <button type="button" data-svc="data" role="tab" aria-selected="false">Data</button>
+    <button type="button" data-svc="electricity" role="tab" aria-selected="false">Electricity</button>
+    <button type="button" data-svc="tv" role="tab" aria-selected="false">TV</button>
+  </div>
+
+  <div id="pNet">
+    <label>Network</label>
+    <div class="row" id="nets"></div>
+  </div>
+
+  <div id="pPower" hidden>
+    <label for="disco">Electricity company</label>
+    <select id="disco"></select>
+    <label>Meter type</label>
+    <div class="row" id="mtypes"></div>
+    <label for="meter">Meter number</label>
+    <input id="meter" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter your meter number" maxlength="16">
+    <button type="button" class="small" id="verMeter">Verify meter</button>
+    <div class="info" id="meterInfo" hidden></div>
+  </div>
+
+  <div id="pTv" hidden>
+    <label>TV provider</label>
+    <div class="row" id="tvs"></div>
+    <label for="card">Smartcard or IUC number</label>
+    <input id="card" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter your smartcard number" maxlength="14">
+    <button type="button" class="small" id="verCard">Verify smartcard</button>
+    <div class="info" id="cardInfo" hidden></div>
+    <div id="tvChoice" hidden>
+      <label>What do you want to do?</label>
+      <div class="row" id="tvModes"></div>
+    </div>
+    <div id="tvPlanBox" hidden>
+      <label for="tvplan">Choose a plan</label>
+      <select id="tvplan"><option value="">Loading plans...</option></select>
+    </div>
+  </div>
+
+  <label for="phone" id="phoneLabel">Phone number</label>
+  <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0801 234 5678" maxlength="16">
+
+  <div id="pAirtime">
+    <label>Amount</label>
+    <div class="row" id="quick"></div>
+    <input id="amount" type="number" inputmode="numeric" placeholder="Or type an amount" style="margin-top:8px">
+  </div>
+
+  <div id="pData" hidden>
+    <label for="plan">Data plan</label>
+    <select id="plan"><option value="">Loading plans...</option></select>
+  </div>
+
+  <div id="pPowerAmt" hidden>
+    <label>Amount</label>
+    <div class="row" id="pquick"></div>
+    <input id="pamount" type="number" inputmode="numeric" placeholder="Or type an amount" style="margin-top:8px">
+  </div>
+
+  <label for="email">Email for your receipt</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+  <div class="sum">
+    <div><span id="sumLabel">Amount</span><span id="sumPrice">N0</span></div>
+    <div><span>Service fee</span><span id="sumFee">N0</span></div>
+    <div class="total"><span>Total</span><span id="sumTotal">N0</span></div>
+  </div>
+
+  <button type="button" class="pay" id="pay" disabled>Pay</button>
+  <p class="err" id="err" role="alert"></p>
+  <p class="muted secure">Payments are handled by Paystack. We never see your card details.</p>
+</section>
+
+<section id="result" hidden>
+  <div id="resIcon" class="big"></div>
+  <h2 id="resTitle"></h2>
+  <p class="muted" id="resText"></p>
+  <div id="resTokenBox" hidden>
+    <div class="token" id="resToken"></div>
+    <button type="button" class="ghost" id="copyTok">Copy token</button>
+  </div>
+  <div class="ref" id="resRef"></div>
+  <button type="button" class="ghost" id="again">Do another</button>
+</section>
+
+</main>
+<script src="https://js.paystack.co/v2/inline.js"></script>
+<script>
+/* ===== SETTINGS: paste your two values here ===== */
+var VTU_API = "PASTE_WEB_APP_URL_HERE";      // the Apps Script Web app URL ending in /exec
+var PAYSTACK_PK = "PASTE_PAYSTACK_PUBLIC_KEY_HERE";   // pk_test_... while testing, pk_live_... later
+/* ================================================= */
+(function () {
+  var N = "\u20a6";
+  var NETS = [["mtn", "MTN"], ["airtel", "Airtel"], ["glo", "Glo"], ["9mobile", "9mobile"]];
+  var QUICK = [100, 200, 500, 1000, 2000];
+  var PQUICK = [1000, 2000, 5000, 10000];
+  var s = {
+    svc: "airtime", net: "mtn", disco: "", mtype: "prepaid", tv: "dstv", tvMode: "renew",
+    fee: 0, billFee: 0, discos: [], tvs: [], plans: [], tvPlans: [],
+    meterOk: null, cardOk: null, busy: false
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return N + Number(n || 0).toLocaleString("en-NG"); };
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  function api(body) {
+    return fetch(VTU_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function err(m) { $("err").textContent = m || ""; }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+
+  function chips(box, items, current, onPick) {
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = it[1];
+      b.setAttribute("aria-pressed", String(it[0] === current));
+      b.onclick = function () { onPick(it[0]); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- drawing ---------- */
+  function drawNets() { chips($("nets"), NETS, s.net, function (v) { s.net = v; drawNets(); if (s.svc === "data") loadPlans(); summary(); }); }
+  function drawQuick() {
+    var cur = Number($("amount").value);
+    chips($("quick"), QUICK.map(function (q) { return [q, N + q.toLocaleString("en-NG")]; }), cur, function (v) { $("amount").value = v; drawQuick(); summary(); });
+  }
+  function drawPQuick() {
+    var cur = Number($("pamount").value);
+    chips($("pquick"), PQUICK.map(function (q) { return [q, N + q.toLocaleString("en-NG")]; }), cur, function (v) { $("pamount").value = v; drawPQuick(); summary(); });
+  }
+  function drawMtypes() { chips($("mtypes"), [["prepaid", "Prepaid"], ["postpaid", "Postpaid"]], s.mtype, function (v) { s.mtype = v; resetMeter(); drawMtypes(); }); }
+  function drawTvs() { chips($("tvs"), s.tvs.map(function (t) { return [t.key, t.label]; }), s.tv, function (v) { s.tv = v; resetCard(); drawTvs(); }); }
+  function drawTvModes() {
+    var items = [];
+    if (s.cardOk && s.cardOk.renewal > 0) items.push(["renew", "Renew " + money(s.cardOk.renewal)]);
+    items.push(["change", s.tv === "startimes" ? "Pick a plan" : "Change plan"]);
+    chips($("tvModes"), items, s.tvMode, function (v) { s.tvMode = v; drawTvModes(); showTvPlan(); summary(); });
+  }
+
+  function setSvc(v) {
+    s.svc = v;
+    Array.prototype.forEach.call($("svc").children, function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-svc") === v)); });
+    $("pNet").hidden = !(v === "airtime" || v === "data");
+    $("pAirtime").hidden = v !== "airtime";
+    $("pData").hidden = v !== "data";
+    $("pPower").hidden = v !== "electricity";
+    $("pPowerAmt").hidden = v !== "electricity";
+    $("pTv").hidden = v !== "tv";
+    $("phoneLabel").textContent = v === "electricity" ? "Phone number (for your token)" : "Phone number";
+    if (v === "data") loadPlans();
+    err(""); summary();
+  }
+
+  /* ---------- data plans ---------- */
+  function loadPlans() {
+    var net = s.net;
+    $("plan").innerHTML = "<option value=''>Loading plans...</option>"; s.plans = [];
+    api({ action: "plans", network: net }).then(function (r) {
+      if (net !== s.net) return;
+      if (!r.ok) { $("plan").innerHTML = "<option value=''>No plans right now</option>"; err(r.error); return; }
+      s.plans = r.plans;
+      $("plan").innerHTML = "<option value=''>Choose a plan</option>" + r.plans.map(function (p) {
+        return "<option value='" + esc(p.code) + "'>" + esc(p.name) + " - " + money(p.price) + "</option>";
+      }).join("");
+      summary();
+    }).catch(function () { $("plan").innerHTML = "<option value=''>Could not load plans</option>"; });
+  }
+
+  /* ---------- electricity ---------- */
+  function meterKey() { return s.disco + "|" + s.mtype + "|" + $("meter").value.replace(/\D/g, ""); }
+  function resetMeter() { s.meterOk = null; $("meterInfo").hidden = true; summary(); }
+  function verifyMeter() {
+    err("");
+    var meter = $("meter").value.replace(/\D/g, "");
+    if (meter.length < 6) { err("Enter your meter number first."); return; }
+    $("verMeter").disabled = true; $("verMeter").textContent = "Checking...";
+    var key = meterKey();
+    api({ action: "verify_meter", biller: s.disco, meterType: s.mtype, meter: meter }).then(function (r) {
+      $("verMeter").disabled = false; $("verMeter").textContent = "Verify meter";
+      if (!r.ok) { s.meterOk = null; $("meterInfo").hidden = true; err(r.error); summary(); return; }
+      s.meterOk = { key: key, name: r.name, min: r.min };
+      $("meterInfo").innerHTML = "<b>" + esc(r.name) + "</b>" + esc(r.address || "") + (r.min ? "<br>Minimum: " + money(r.min) : "");
+      $("meterInfo").hidden = false; summary();
+    }).catch(function () { $("verMeter").disabled = false; $("verMeter").textContent = "Verify meter"; err("Connection problem. Try again."); });
+  }
+
+  /* ---------- TV ---------- */
+  function resetCard() {
+    s.cardOk = null; s.tvMode = "renew"; $("cardInfo").hidden = true; $("tvChoice").hidden = true; $("tvPlanBox").hidden = true; summary();
+  }
+  function showTvPlan() {
+    var need = s.cardOk && (s.tvMode === "change" || s.tv === "startimes" || !(s.cardOk.renewal > 0));
+    $("tvPlanBox").hidden = !need;
+    if (need && !s.tvPlans.length) loadTvPlans();
+  }
+  function loadTvPlans() {
+    var tv = s.tv;
+    $("tvplan").innerHTML = "<option value=''>Loading plans...</option>"; s.tvPlans = [];
+    api({ action: "tv_plans", biller: tv }).then(function (r) {
+      if (tv !== s.tv) return;
+      if (!r.ok) { $("tvplan").innerHTML = "<option value=''>No plans right now</option>"; err(r.error); return; }
+      s.tvPlans = r.plans;
+      $("tvplan").innerHTML = "<option value=''>Choose a plan</option>" + r.plans.map(function (p) {
+        return "<option value='" + esc(p.code) + "'>" + esc(p.name) + " - " + money(p.price) + "</option>";
+      }).join("");
+      summary();
+    }).catch(function () { $("tvplan").innerHTML = "<option value=''>Could not load plans</option>"; });
+  }
+  function verifyCard() {
+    err("");
+    var card = $("card").value.replace(/\D/g, "");
+    if (card.length < 8) { err("Enter your smartcard number first."); return; }
+    $("verCard").disabled = true; $("verCard").textContent = "Checking...";
+    var tv = s.tv;
+    api({ action: "verify_card", biller: tv, card: card }).then(function (r) {
+      $("verCard").disabled = false; $("verCard").textContent = "Verify smartcard";
+      if (!r.ok) { resetCard(); err(r.error); return; }
+      s.cardOk = { key: tv + "|" + card, name: r.name, bouquet: r.bouquet, due: r.due, renewal: r.renewal };
+      s.tvPlans = []; s.tvMode = r.renewal > 0 ? "renew" : "change";
+      $("cardInfo").innerHTML = "<b>" + esc(r.name) + "</b>" + (r.bouquet ? "Current plan: " + esc(r.bouquet) + "<br>" : "") + (r.due ? "Due: " + esc(r.due) : "");
+      $("cardInfo").hidden = false; $("tvChoice").hidden = false;
+      drawTvModes(); showTvPlan(); summary();
+    }).catch(function () { $("verCard").disabled = false; $("verCard").textContent = "Verify smartcard"; err("Connection problem. Try again."); });
+  }
+
+  /* ---------- price and summary ---------- */
+  function price() {
+    if (s.svc === "airtime") return Math.round(Number($("amount").value)) || 0;
+    if (s.svc === "data") { var c = $("plan").value, p = 0; s.plans.forEach(function (x) { if (x.code === c) p = x.price; }); return p; }
+    if (s.svc === "electricity") {
+      if (!s.meterOk || s.meterOk.key !== meterKey()) return 0;
+      return Math.round(Number($("pamount").value)) || 0;
+    }
+    if (!s.cardOk || s.cardOk.key !== s.tv + "|" + $("card").value.replace(/\D/g, "")) return 0;
+    if (s.tvMode === "renew" && s.cardOk.renewal > 0 && s.tv !== "startimes") return s.cardOk.renewal;
+    var code = $("tvplan").value, q = 0; s.tvPlans.forEach(function (x) { if (x.code === code) q = x.price; });
+    return q;
+  }
+  function summary() {
+    var p = price(), fee = (s.svc === "airtime" || s.svc === "data") ? s.fee : s.billFee;
+    $("sumLabel").textContent = { airtime: "Airtime", data: "Data plan", electricity: "Electricity", tv: "TV subscription" }[s.svc];
+    $("sumPrice").textContent = money(p);
+    $("sumFee").textContent = money(p ? fee : 0);
+    $("sumTotal").textContent = money(p ? p + fee : 0);
+    $("pay").textContent = p ? "Pay " + money(p + fee) : "Pay";
+    $("pay").disabled = !p || s.busy;
+  }
+
+  /* ---------- results ---------- */
+  function show(which) { $("form").hidden = which !== "form"; $("result").hidden = which !== "result"; window.scrollTo(0, 0); }
+  function result(icon, title, text, ref, spinning, token) {
+    show("result");
+    $("resIcon").innerHTML = spinning ? "<div class='spin'></div>" : icon;
+    $("resTitle").textContent = title;
+    $("resText").textContent = text;
+    $("resRef").textContent = ref ? "Order: " + ref : "";
+    $("resTokenBox").hidden = !token;
+    $("resToken").textContent = token || "";
+    $("again").hidden = !!spinning;
+  }
+  function render(r) {
+    if (r.status === "delivered") {
+      var text = r.type === "electricity" ? (r.token ? "Enter this token on your meter. We also emailed it to you." : "Your payment was applied to the meter. A receipt is in your email.")
+        : r.type === "tv" ? "Done for " + (r.customer || r.to) + ". A receipt is in your email."
+        : r.what + " sent to " + r.to + ". A receipt is in your email.";
+      result("\u2705", r.type === "electricity" ? "Payment successful" : "Sent!", text, r.order, false, r.token || "");
+      store("vtu-last", ""); return true;
+    }
+    if (r.status === "refund_due" || r.status === "refunded") {
+      result("\u26a0\ufe0f", "We could not deliver it", r.message + " Keep your order number and contact Slotz support if you need help.", r.order);
+      store("vtu-last", ""); return true;
+    }
+    result("", "Processing...", r.message || "Please wait.", r.order, true);
+    return false;
+  }
+  function poll(order, n) {
+    if (n > 40) { result("\u23f3", "Still processing", "This is taking longer than usual. You do not need to pay again. Check back later with your order number.", order); return; }
+    setTimeout(function () {
+      api({ action: "status", order: order }).then(function (r) {
+        if (!r.ok) { poll(order, n + 1); return; }
+        if (!render(r)) poll(order, n + 1);
+      }).catch(function () { poll(order, n + 1); });
+    }, 4000);
+  }
+  function finish(order, payRef) {
+    store("vtu-last", order);
+    result("", "Confirming your payment...", "Please do not close this page.", order, true);
+    api({ action: "fulfill", order: order, paystack_ref: payRef }).then(function (r) {
+      if (!r.ok) { result("\u26a0\ufe0f", "We are still confirming", (r.error || "Please wait.") + " If you were charged, your order will complete shortly or be refunded.", order); return; }
+      if (!render(r)) poll(order, 0);
+    }).catch(function () {
+      result("", "Checking your order...", "Your connection dropped. We are checking the result.", order, true);
+      poll(order, 0);
+    });
+  }
+
+  /* ---------- paying ---------- */
+  function pay() {
+    err("");
+    if (s.busy) return;
+    var phone = $("phone").value.trim(), email = $("email").value.trim();
+    var body = { action: "create_order", type: s.svc, phone: phone, email: email };
+    if (s.svc === "airtime") { body.network = s.net; body.amount = Number($("amount").value); }
+    else if (s.svc === "data") { body.network = s.net; body.plan = $("plan").value; }
+    else if (s.svc === "electricity") {
+      body.biller = s.disco; body.meterType = s.mtype; body.meter = $("meter").value.replace(/\D/g, ""); body.amount = Number($("pamount").value);
+    } else {
+      body.biller = s.tv; body.card = $("card").value.replace(/\D/g, "");
+      body.mode = (s.tvMode === "renew" && s.cardOk && s.cardOk.renewal > 0 && s.tv !== "startimes") ? "renew" : "change";
+      if (body.mode === "change") body.plan = $("tvplan").value;
+    }
+    s.busy = true; summary(); $("pay").textContent = "Please wait...";
+    store("vtu-phone", phone); store("vtu-email", email);
+    api(body).then(function (o) {
+      if (!o.ok) { s.busy = false; summary(); err(o.error); return; }
+      var popup = new PaystackPop();
+      popup.newTransaction({
+        key: PAYSTACK_PK, email: o.email, amount: o.amount_kobo, currency: "NGN",
+        reference: o.order, metadata: { order: o.order },
+        onSuccess: function (tx) { s.busy = false; finish(o.order, (tx && (tx.reference || tx.trxref)) || o.order); },
+        onCancel: function () { s.busy = false; summary(); err("Payment cancelled. You were not charged."); }
+      });
+    }).catch(function () { s.busy = false; summary(); err("Connection problem. Please try again."); });
+  }
+
+  /* ---------- wiring ---------- */
+  Array.prototype.forEach.call($("svc").children, function (b) { b.onclick = function () { setSvc(b.getAttribute("data-svc")); }; });
+  $("plan").onchange = summary;
+  $("tvplan").onchange = summary;
+  $("amount").oninput = function () { drawQuick(); summary(); };
+  $("pamount").oninput = function () { drawPQuick(); summary(); };
+  $("disco").onchange = function () { s.disco = $("disco").value; resetMeter(); };
+  $("meter").oninput = resetMeter;
+  $("card").oninput = resetCard;
+  $("verMeter").onclick = verifyMeter;
+  $("verCard").onclick = verifyCard;
+  $("pay").onclick = pay;
+  $("again").onclick = function () { s.busy = false; show("form"); summary(); };
+  $("copyTok").onclick = function () {
+    var t = $("resToken").textContent;
+    try { navigator.clipboard.writeText(t); $("copyTok").textContent = "Copied"; setTimeout(function () { $("copyTok").textContent = "Copy token"; }, 2000); } catch (e) {}
+  };
+
+  $("phone").value = load("vtu-phone");
+  $("email").value = load("vtu-email");
+  drawNets(); drawQuick(); drawPQuick(); drawMtypes(); summary();
+
+  api({ action: "config" }).then(function (c) {
+    if (!c.ok) return;
+    s.fee = c.fee; s.billFee = c.billFee; s.discos = c.discos; s.tvs = c.tv;
+    $("mode").hidden = c.mode !== "sandbox";
+    $("disco").innerHTML = c.discos.map(function (d) { return "<option value='" + esc(d.key) + "'>" + esc(d.label) + "</option>"; }).join("");
+    s.disco = c.discos.length ? c.discos[0].key : "";
+    if (s.disco) $("disco").value = s.disco;
+    drawTvs(); summary();
+  }).catch(function () {});
+
+  var last = load("vtu-last");     // pick up an order that was still processing
+  if (last) api({ action: "status", order: last }).then(function (r) {
+    if (r.ok && r.status !== "created" && !render(r)) poll(last, 0);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
