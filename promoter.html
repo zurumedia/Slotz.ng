@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slotz Promoters</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#231f47;--m:#bbb6d8;--l:#c8f250;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(90% 40% at 100% 0,#3f2794,#0000 70%),radial-gradient(80% 40% at 0 40%,#6a2746cc,#0000 70%),#110f2a;color:#fff;font:500 15px/1.45 Figtree,system-ui,sans-serif}
+main,section{max-width:400px;margin:auto;padding:20px 18px 32px}
+h1,h2,.h{font-family:Unbounded,system-ui,sans-serif}h1{font-size:27px;line-height:1.3;margin:16px 0 8px}h1 span{background:linear-gradient(90deg,#b9a4ff,#ff5c6c);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:17px;margin:28px 0 12px}
+p,small{color:var(--m)}button,input{font:700 15px Figtree,sans-serif;color:#fff;border:0;border-radius:30px;padding:14px 18px;-webkit-tap-highlight-color:transparent}button{cursor:pointer;background:linear-gradient(90deg,#6a3cf0,#9366ff)}
+input{width:100%;background:var(--c);border-radius:16px;margin-top:12px}.full{width:100%;margin-top:12px}
+.pill{display:inline-block;background:var(--c);border-radius:30px;padding:7px 14px;font-size:13px;font-weight:700}.pill:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--l);margin-right:8px}
+.hero{border-radius:28px;padding:22px;background:linear-gradient(135deg,#6a3cf0,#9c5cf5 45%,#ff6b6e);margin-top:18px}.hero b{display:block;font:700 38px Unbounded,sans-serif}.hero small{color:#fff}
+.code{margin-top:14px;background:var(--c);border:2px dashed #6a3cf0;border-radius:24px;padding:18px;text-align:center}.code b{display:block;font:700 30px Unbounded,sans-serif;color:var(--l);letter-spacing:2px;margin:4px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.wa{background:linear-gradient(135deg,#0e9163,#19c48a)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stats div{background:var(--c);border-radius:18px;padding:14px 8px;text-align:center;font-size:12px;color:var(--m)}.stats b{display:block;color:#fff;font:700 20px Unbounded,sans-serif}
+.row{display:flex;align-items:center;gap:12px;background:var(--c);border-radius:18px;padding:14px 16px;margin-bottom:10px}.row b{display:block}.row>:last-child{margin-left:auto;white-space:nowrap}.row button{padding:9px 14px;font-size:13px}.row strong{color:var(--l)}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:24px;background:#fff;color:#14122b;border-radius:30px;padding:11px 18px;font-weight:700;white-space:nowrap}
+.card{position:relative;overflow:hidden;min-height:200px;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid #ffffff30;background:repeating-radial-gradient(circle at 90% 10%,#ffffff1c 0 1px,#0000 2px 18px),linear-gradient(150deg,var(--a,#2b2460),#120f2b)}
+.card #cb{font:700 21px Unbounded,sans-serif}.card #cn{font:700 23px Figtree,sans-serif;letter-spacing:5px}
+select{width:100%;margin-top:12px;background:var(--c);color:#fff;border:0;border-radius:16px;padding:15px;font:700 15px Figtree,sans-serif}
+.bal{position:relative;overflow:hidden;border-radius:24px;margin-top:18px;background:linear-gradient(135deg,#6a3cf0,#9c5cf5 45%,#ff6b6e);box-shadow:0 16px 36px #6a3cf055}
+.bal:before,.bal:after{content:"";position:absolute;border-radius:50%;background:#ffffff1a;pointer-events:none}.bal:before{width:190px;height:190px;right:-60px;top:-80px}.bal:after{width:110px;height:110px;right:70px;bottom:-70px}
+.in{position:relative;z-index:1;padding:18px 18px 14px}.top{display:flex;justify-content:space-between;align-items:center;font-size:13px}.top button,.eye{background:none;padding:4px;font-size:13px}
+.amt{font:700 34px Unbounded,sans-serif;margin:10px 0 14px}.bot{display:flex;justify-content:space-between;align-items:center}.bot button{background:#fff;color:#4a28b8;padding:10px 18px}
+.strip{position:relative;z-index:1;background:#00000030;padding:10px 18px;display:flex;justify-content:space-between;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);background:var(--c);border-radius:22px;padding:14px 6px;margin-top:12px}.tiles{background:none;padding:0;gap:8px}.tiles button{background:var(--c);border:1px solid #ffffff1f;box-shadow:0 5px 0 #0004;border-radius:18px;padding:12px 2px;font-size:12px;color:#fff}.tiles button:active{transform:translateY(3px);box-shadow:none}.tiles svg{display:block;width:42px;height:42px;margin:0 auto 8px;padding:9px;border-radius:14px;background:linear-gradient(140deg,#6a3cf0,#9366ff);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.tiles button:nth-child(2) svg{background:linear-gradient(140deg,#0e9163,#19c48a)}.tiles button:nth-child(3) svg{background:linear-gradient(140deg,#e8455f,#ff8a66)}.tiles button:nth-child(4) svg{background:#ffffff1f}.tiles i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 6px;border-radius:16px;background:#ffffff14;color:var(--l);font-style:normal;font-size:20px}
+.back{background:var(--c);padding:10px 16px}.link{background:none;width:100%;color:#b9a4ff;margin-top:6px;padding:10px}
+</style></head><body>
+<section id="auth"><span class="pill">Slotz Promoters</span><h1 id="title"></h1><p id="sub"></p>
+<input id="em" type="email" placeholder="you@example.com" aria-label="Email" autocomplete="email">
+<input id="pin" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email" aria-label="Email code">
+<input id="pw" type="password" aria-label="Password"><input id="pw2" type="password" placeholder="Type the password again" aria-label="Confirm password">
+<button class="full" id="go"></button><button class="link" id="l1"></button><button class="link" id="l2"></button><a class="link" href="./" style="display:block;text-align:center;text-decoration:none">Back to Slotz</a></section>
+<main id="dash" hidden><span class="pill" id="who"></span>
+<div class="bal"><div class="in"><div class="top"><span>Available balance <button class="eye" id="eye">Hide</button></span><button data-go="history">History ›</button></div>
+<div class="amt" id="amt">₦0.00</div><div class="bot"><small style="color:#fff">Total earned ₦0</small></div></div><div class="strip"><span>No sales yet</span></div></div>
+<div class="tiles"><button data-go="rates"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>Commission</button><button data-go="payout"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6H3zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>Payout</button><button data-go="history"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>Sales</button><button id="out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></div>
+<div class="code"><small>Your personal code</small><b id="code"></b><small>Sales tracking is coming soon</small><div class="two"><button id="cc">Copy code</button><button id="cl">Copy my link</button></div></div></main>
+<main id="rates" hidden><button class="back" data-go="dash">‹ Back</button><h1>What you <span>earn.</span></h1><p>Per ticket sold with your code or link. Free tickets earn nothing.</p><br><div class="row"><b>₦1,000 to ₦1,999</b><strong>₦80</strong></div><div class="row"><b>₦2,000 to ₦4,999</b><strong>₦150</strong></div><div class="row"><b>₦5,000 to ₦9,999</b><strong>₦300</strong></div><div class="row"><b>₦10,000 to ₦19,999</b><strong>₦600</strong></div><div class="row"><b>₦20,000 to ₦49,999</b><strong>₦1,200</strong></div><div class="row"><b>₦50,000 and above</b><strong>₦3,000</strong></div></main>
+<main id="payout" hidden><button class="back" data-go="dash">‹ Back</button><h1>Payout <span>details.</span></h1><p>You’ll add your bank here once sales tracking is on.</p></main>
+<main id="history" hidden><button class="back" data-go="dash">‹ Back</button><h1>Your <span>sales.</span></h1><p>No sales yet.</p></main>
+<div id="toast" hidden></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxCxafOCAUgr2NP927xjnhO0WwRdFxSrUZcwv24F5l6te5QX614mdMp8YsRkbQcffJC/exec";
+const $=i=>document.getElementById(i);let t,mode,step,me;
+const store=v=>{try{if(v===undefined)return localStorage.getItem("slotz-promoter");v?localStorage.setItem("slotz-promoter",v):localStorage.removeItem("slotz-promoter")}catch(e){}};
+function toast(m){clearTimeout(t);$("toast").textContent=m;$("toast").hidden=false;t=setTimeout(()=>$("toast").hidden=true,3000)}
+const show=id=>{["auth","dash","rates","payout","history"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)};
+const call=d=>fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+const V={in:["Welcome <span>back.</span>","Sign in with your email and password.","Sign in","Forgot password?","New here? Create account"],
+up:["Sell tickets. <span>Get paid.</span>","Enter your email and we’ll send you a code.","Email me a code","","I already have an account"],
+reset:["Reset your <span>password.</span>","We’ll email a code to confirm it’s you.","Email me a code","","Back to sign in"]};
+function auth(m,s){mode=m;step=s||0;const v=V[m];$("title").innerHTML=v[0];$("sub").textContent=step?"Enter the code we emailed you and choose a password of at least 8 characters.":v[1];
+$("go").textContent=step?"Save password":v[2];$("l1").textContent=v[3];$("l2").textContent=v[4];$("l1").hidden=!v[3];
+$("pin").hidden=$("pw2").hidden=!step;$("pw").hidden=!(m=="in"||step);$("pw").placeholder=step?"New password":"Password";if(!step)$("pin").value=$("pw").value=$("pw2").value=""}
+function enter(d){me=d;if(d.token)store(d.token);$("code").textContent=d.code;$("who").textContent=d.email;$("pw").value=$("pw2").value=$("pin").value="";show("dash")}
+$("go").onclick=()=>{const email=$("em").value.trim();if(!email.includes("@"))return toast("Enter your email");let d;
+if(mode=="in"){if(!$("pw").value)return toast("Enter your password");d={action:"signIn",email,password:$("pw").value}}
+else if(!step)d={action:"sendCode",email};
+else{if($("pin").value.length!=6)return toast("Enter the 6-digit code");if($("pw").value.length<8)return toast("Use at least 8 characters");if($("pw").value!==$("pw2").value)return toast("Passwords do not match");d={action:"setPassword",email,code:$("pin").value,password:$("pw").value}}
+const label=$("go").textContent;$("go").disabled=true;$("go").textContent="Please wait…";
+call(d).then(r=>{$("go").textContent=label;if(!r.ok)return toast(r.error||"Try again");if(d.action=="sendCode"){auth(mode,1);toast("Check your email")}else enter(r)})
+.catch(()=>{$("go").textContent=label;toast("No network. Try again.")}).finally(()=>$("go").disabled=false)};
+$("l1").onclick=()=>auth("reset");$("l2").onclick=()=>auth(mode=="in"?"up":"in");
+$("out").onclick=()=>{store(null);me=null;auth("in");show("auth")};
+$("eye").onclick=()=>{const h=$("eye").textContent=="Hide";$("eye").textContent=h?"Show":"Hide";$("amt").textContent=h?"₦ ••••":"₦0.00"};
+const copy=v=>(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Copied"),()=>toast(v));
+$("cc").onclick=()=>copy(me.code);$("cl").onclick=()=>copy(location.origin+location.pathname.replace(/[^/]*$/,"")+"?ref="+me.code);
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go)});
+auth("up");
+if(store()){auth("in");call({action:"me",token:store()}).then(r=>{if(r.ok)enter(r);else store(null)}).catch(()=>{})}
+</script></body></html>
