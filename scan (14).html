@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Slotz gate scanner</title>
+<meta name="theme-color" content="#15122B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scanner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="scan.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="scan-icons/favicon-32.png">
+<link rel="apple-touch-icon" href="scan-icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(90% 40% at 100% 0,#3f2794,#0000 70%),radial-gradient(80% 40% at 0 40%,#6a2746cc,#0000 70%),#110f2a;color:#fff;font:500 15px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:400px;margin:auto;padding:20px 18px 32px}
+h1,h2,.h{font-family:Unbounded,system-ui,sans-serif}h1{font-size:27px;line-height:1.3;margin:16px 0 8px}h1 span{background:linear-gradient(90deg,#b9a4ff,#ff5c6c);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:17px;margin:26px 0 12px}
+p,small{color:#bbb6d8}button,input{font:700 15px Figtree,sans-serif;color:#fff;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pill{display:inline-block;background:#231f47;border-radius:30px;padding:7px 14px;font-size:13px;font-weight:700}.pill:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#c8f250;margin-right:8px}
+.box{background:#231f47;border-radius:24px;padding:18px;margin-top:18px}.who{display:flex;align-items:center;gap:14px}.who .h{font-size:15px;overflow-wrap:anywhere}
+.pic{width:62px;height:62px;flex:none;border-radius:20px;background:linear-gradient(135deg,#6a3cf0,#ff8a66) center/cover;display:grid;place-items:center;font:700 18px Unbounded,sans-serif}
+#edit{margin-left:auto;background:#ffffff14;border-radius:20px;padding:9px 16px}.info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.info small{display:block}.info b{overflow-wrap:anywhere}
+.box .n{font:700 34px Unbounded,sans-serif}.bar{height:8px;border-radius:8px;background:#0005;margin:6px 0 4px}.bar u{display:block;height:100%;border-radius:8px;background:#c8f250;transition:width .4s}.ev+.ev{margin-top:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{display:flex;flex-direction:column;justify-content:flex-end;text-align:left;height:126px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#6a3cf0,#9366ff)}
+.card i{font-style:normal;font-size:24px;margin-bottom:auto}.card .h{font-size:14px}.card small{color:#ffffffd9}
+.green{grid-column:span 2;background:linear-gradient(135deg,#0e9163,#19c48a)}.coral{background:linear-gradient(135deg,#e8455f,#ff8a66)}
+details{background:#231f47;border-radius:18px;margin-bottom:10px;padding:0 16px}summary{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:16px 0;font-weight:700;outline:none;user-select:none;-webkit-tap-highlight-color:transparent}summary:after{content:"+";color:#c8f250;font-size:20px;line-height:1}details[open] summary:after{content:"−"}summary em{font-style:normal;margin-left:auto;font-size:13px;color:var(--k)}details>div{padding-bottom:14px}
+.over{position:fixed;inset:0;z-index:3;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 24px 24px;background:#110f2af7;text-align:center}.over>div{max-width:352px;margin:auto;display:grid;gap:14px}
+#lock{display:grid;align-content:center}#lock>div{width:100%}
+input{width:100%;background:#231f47;border-radius:16px;padding:16px;text-align:center}
+.go{width:100%;background:linear-gradient(90deg,#6a3cf0,#9366ff);border-radius:30px;padding:16px}.link{background:none;color:#bbb6d8;padding:10px}
+.view{width:100%;max-width:230px;aspect-ratio:1;margin:auto;border-radius:26px;background:#07060f;border:3px solid #c8f250;box-shadow:0 0 40px #6a3cf088;overflow:hidden}video{width:100%;height:100%;object-fit:cover}
+.res{--k:#b9a4ff;background:#231f47;border-radius:22px;padding:18px}.res.ok{--k:#2fd08a}.res.warn{--k:#ffb020}.res.bad{--k:#ff5c6c}.res h2{margin:0;color:var(--k)}
+.no{font-weight:700;letter-spacing:.06em;margin-top:8px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:10px;text-align:left}dt{color:#bbb6d8}dd{text-align:right;font-weight:700;overflow-wrap:anywhere}
+label{text-align:left;color:#bbb6d8;font-size:13px}label input{margin-top:6px;text-align:left}
+.note{position:relative;z-index:5;background:#ffc815;color:#14122b;border-radius:14px;padding:12px;text-align:center}.note p{color:#14122b}
+body:has(#lock:not([hidden])) main{display:none}
+</style>
+</head>
+<body>
+<div class="note" id="off" role="status" hidden><p><b>You are offline.</b> Scanning needs a connection.</p></div>
+<div class="over" id="lock"><div><div><span class="pill">Slotz Gate</span></div><h1>Doors ready? <span>Unlock.</span></h1>
+<input id="key" type="password" placeholder="Your gate key" aria-label="Gate key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<button class="go" id="open">Open dashboard</button><p id="msg" role="alert"></p></div></div>
+<main><span class="pill" id="where">Slotz Gate</span>
+<h1>Doors open. <span>Let them in.</span></h1>
+<div class="box"><div class="who"><div class="pic" id="pic"></div><div><div class="h" id="nm"></div><p id="role"></p></div><button id="edit" hidden>Edit</button></div>
+<div class="info"><div><small>Event</small><b id="ev"></b></div><div><small>Gate</small><b id="gt"></b></div><div><small>Phone</small><b id="ph"></b></div><div><small>Admitted by you</small><b id="mine"></b></div></div></div>
+<div class="box" id="cnt" hidden></div>
+<h2>At the gate</h2><div class="cards">
+<button class="card green" id="go"><i>⛶</i><span class="h">Scan a ticket</span><small>Use your camera</small></button>
+<button class="card" id="type"><i>#</i><span class="h">Type it</span><small>Ticket number</small></button>
+<button class="card coral" id="shut"><i>⚿</i><span class="h">Lock</span><small>Close the gate</small></button></div>
+<h2>Just checked</h2><div id="log"><p>Nothing scanned yet.</p></div></main>
+<div class="over" id="s" hidden><div><div class="view" id="view"><video id="v" playsinline muted></video></div><canvas id="c" hidden></canvas>
+<div id="typing"><input id="man" autocapitalize="characters" placeholder="SLZ-XXXXXX" aria-label="Ticket number"><button class="go" id="chk" style="margin-top:10px">Check ticket</button></div>
+<div class="res" id="res" role="status" aria-live="polite"></div><button class="link" id="close">Back to dashboard</button></div></div>
+<div class="over" id="ed" hidden><div><h2>Edit your profile</h2><label>Photo<input id="ep" type="file" accept="image/*"></label><label>Name<input id="en" maxlength="60"></label><label>Phone<input id="et" type="tel" maxlength="20"></label><p id="em">Event and gate are set by the organiser.</p><button class="go" id="save">Save changes</button><button class="link" id="cancel">Cancel</button></div></div>
+<script>
+(function(){
+var API=window.SLOTZ_API||"",ok=/^https:\/\/script\.google\.com\//.test(API),busy=false,last="",cam=null,me=null,newPic="",started=false;
+var GATE=window.SLOTZ_GATE||"https://script.google.com/macros/s/AKfycbzZAb0rtqYY8puI7F7cIwATNjwz8ARkQYln_BBLL3KUSweb1ciJkIeUFY_wGmZupMy-/exec";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function post(url,data){return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).then(function(r){return r.json()})}
+function key(){return $("key").value}
+function say(cls,head,body){var r=$("res");r.className="res "+cls;r.innerHTML="<h2>"+head+"</h2>"+(body||"")}
+function details(d){
+  return '<div class="no">'+esc(d.no)+'</div><dl><dt>Name</dt><dd>'+esc(d.name)+'</dd><dt>Phone</dt><dd>'+esc(d.phone)+'</dd><dt>Email</dt><dd>'+esc(d.email)+'</dd><dt>Event</dt><dd>'+esc(d.event)+'</dd><dt>Ticket</dt><dd>'+esc(d.type)+'</dd><dt>Admits</dt><dd>'+esc(d.admits)+'</dd><dt>Paid</dt><dd>₦'+Number(d.amount).toLocaleString("en-NG")+'</dd></dl>';
+}
+function counts(list){
+  var c=$("cnt");if(!list||!list.length)return;
+  c.innerHTML=list.map(function(x){var p=x.soldPeople?Math.min(100,x.inPeople/x.soldPeople*100):0;return'<div class="ev"><small>'+esc(x.event)+'</small><div><span class="n">'+Number(x.inPeople)+'</span> of '+Number(x.soldPeople)+' checked in</div><div class="bar"><u style="width:'+p+'%"></u></div></div>'}).join("");c.hidden=false}
+function show(){
+  var pic=/^data:image\/jpeg;base64,/.test(me.photo)?me.photo:"";
+  $("nm").textContent=me.name;$("role").textContent=me.role;$("ev").textContent=me.event==="ALL"?"All events":me.event;$("gt").textContent=me.gate||"—";$("ph").textContent=me.phone||"—";$("mine").textContent=me.admitted;
+  $("pic").style.backgroundImage=pic?'url("'+pic+'")':"";$("pic").textContent=pic?"":String(me.name).slice(0,2).toUpperCase();
+  $("where").textContent="Slotz Gate"+(me.gate?" · "+me.gate:"")}
+function lock(msg){stop();try{sessionStorage.removeItem("slotz-key")}catch(e){}
+  me=null;$("key").value="";$("msg").textContent=msg||"";$("s").hidden=$("ed").hidden=true;$("cnt").hidden=true;$("edit").hidden=true;$("log").innerHTML="<p>Nothing scanned yet.</p>";$("lock").hidden=false}
+function unlock(){
+  if(!ok){$("msg").textContent="The scanner could not connect. Try again later.";return}
+  if(!key().trim()){$("msg").textContent="Enter the gate key.";return}
+  var k=key();$("msg").textContent="Checking…";$("open").disabled=true;
+  post(API,{action:"stats",key:k}).then(function(d){
+    if(d.result==="denied"){lock("Wrong gate key.");return}
+    if(d.result!=="stats"){$("msg").textContent="Could not connect. Try again.";return}
+    try{sessionStorage.setItem("slotz-key",k)}catch(e){}
+    me={name:d.gate,role:"Gate staff",event:d.scope,gate:"",phone:"",photo:"",admitted:"—"};show();counts(d.stats);$("msg").textContent="";$("lock").hidden=true;
+    post(GATE,{action:"profile",key:k}).then(function(p){if(p.result!=="profile"||!me||key()!==k)return;me=p.profile;show();$("edit").hidden=!p.editable}).catch(function(){});
+  }).catch(function(){$("msg").textContent="No network. Check the connection."}).then(function(){$("open").disabled=false})}
+var words={valid:["Verified","#2fd08a"],used:["Already used","#ffb020"],wrongevent:["Wrong event","#ffb020"],cancelled:["Cancelled","#ff5c6c"],invalid:["Invalid","#ff5c6c"]};
+function note(d,code){var w=words[d.result];if(!w)return;var t=d.ticket;
+  if(!started){$("log").innerHTML="";started=true}
+  $("log").insertAdjacentHTML("afterbegin",'<details style="--k:'+w[1]+'"><summary>'+esc(t?t.name:code.slice(0,14))+'<em>'+w[0]+'</em></summary><div>'+(t?details(t):esc(code))+'</div></details>');
+  if($("log").children.length>10)$("log").lastChild.remove()}
+function check(raw){
+  var code=String(raw).trim().replace(/^SLOTZ:/i,"");
+  busy=true;say("","Checking…");
+  post(API,{action:"scan",code:code,key:key()}).then(function(d){
+     if(!me)return;
+     if(d.result==="valid"){say("ok","VERIFIED TICKET",details(d.ticket));counts(d.stats);if(typeof me.admitted==="number"){me.admitted++;show()}}
+     else if(d.result==="used"){say("warn","ALREADY USED",'<p>Scanned at '+esc(d.at)+'</p>'+details(d.ticket));counts(d.stats)}
+     else if(d.result==="wrongevent"){say("warn","WRONG EVENT","<p>This ticket is for <b>"+esc(d.event)+"</b>. This gate is set up for <b>"+esc(d.gateEvent)+"</b>. Do not admit here.</p>")}
+     else if(d.result==="cancelled"){say("bad","TICKET "+esc(d.status),"<p>This ticket was "+esc(String(d.status).toLowerCase())+". Do not admit.</p>")}
+     else if(d.result==="denied"){lock("Wrong gate key.");return}
+     else if(d.result==="invalid"){say("bad","INVALID TICKET","<p>This is not a paid Slotz ticket.</p>")}
+     else{say("bad","Could not check this ticket","<p>Please try again.</p>")}
+     note(d,code);
+     if(navigator.vibrate)navigator.vibrate(d.result==="valid"?80:[120,60,120]);
+   }).catch(function(){say("bad","No network","<p>Check the connection and scan again.</p>")})
+   .then(function(){setTimeout(function(){busy=false;last=""},2500)});
+}
+function stop(){if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}}
+$("open").onclick=unlock;$("key").onkeydown=function(e){if(e.key==="Enter")unlock()};
+$("shut").onclick=function(){lock()};
+$("close").onclick=function(){stop();$("s").hidden=true};
+$("type").onclick=function(){$("view").hidden=true;$("typing").hidden=false;$("man").value="";$("s").hidden=false;say("","Ready","<p>Type the ticket number.</p>")};
+$("chk").onclick=function(){var c=$("man").value.trim();if(c&&!busy)check(c)};
+$("go").onclick=function(){
+  $("view").hidden=false;$("typing").hidden=true;$("s").hidden=false;last="";say("","Starting camera…");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+    if($("s").hidden||$("view").hidden||cam){s.getTracks().forEach(function(t){t.stop()});return}
+    cam=s;var v=$("v");v.srcObject=s;v.play();say("","Point at a ticket QR");loop();
+  }).catch(function(){say("bad","Camera blocked","<p>Allow camera access, or go back and type the ticket number.</p>")});
+};
+$("edit").onclick=function(){newPic="";$("ep").value="";$("en").value=me.name;$("et").value=me.phone;$("em").textContent="Event and gate are set by the organiser.";$("ed").hidden=false};
+$("cancel").onclick=function(){$("ed").hidden=true};
+$("ep").onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image();img.onload=function(){
+  var c=document.createElement("canvas"),m=Math.min(img.width,img.height);c.width=c.height=200;
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,200,200);newPic=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+$("save").onclick=function(){$("save").disabled=true;$("em").textContent="Saving…";
+  post(GATE,{action:"saveProfile",key:key(),name:$("en").value,phone:$("et").value,photo:newPic}).then(function(p){
+    if(p.result!=="profile"){$("em").textContent="Could not save. Try again.";return}
+    me=p.profile;show();$("ed").hidden=true}).catch(function(){$("em").textContent="No network. Not saved."}).then(function(){$("save").disabled=false})};
+var det=null;
+try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]})}catch(e){det=null}
+function got(t){if(t&&t!==last){last=t;check(t)}}
+function loop(){
+  var v=$("v");
+  if(!cam)return;
+  if(!busy&&v.readyState>=2&&v.videoWidth){
+    if(det){
+      det.detect(v).then(function(r){if(r&&r.length)got(r[0].rawValue);else jq(v)}).catch(function(){jq(v)});
+    }else jq(v);
+  }
+  setTimeout(function(){requestAnimationFrame(loop)},det?120:60);
+}
+function jq(v){
+  if(busy||typeof jsQR!=="function")return;
+  var c=$("c"),w=Math.min(960,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);c.width=w;c.height=h;
+  var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);
+  var q=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});
+  if(q&&q.data)got(q.data);
+}
+try{var k=sessionStorage.getItem("slotz-key");if(k){$("key").value=k;unlock()}}catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var off=document.getElementById("off");
+  function net(){off.hidden=navigator.onLine}
+  window.addEventListener("online",net);window.addEventListener("offline",net);net();
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("scan-sw.js",{scope:"./scan.html"}).then(function(reg){
+        reg.addEventListener("updatefound",function(){
+          var n=reg.installing;if(!n)return;
+          n.addEventListener("statechange",function(){
+            if(n.state==="installed"&&navigator.serviceWorker.controller){
+              var o=document.querySelector("main");
+              o.insertAdjacentHTML("afterend",'<div class="note"><p>Update ready. <b><a href="" onclick="location.reload();return false" style="color:inherit">Tap to refresh</a></b></p></div>');
+            }
+          });
+        });
+      }).catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
