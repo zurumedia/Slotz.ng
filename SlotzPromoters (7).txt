@@ -1,0 +1,413 @@
+/* SLOTZ promoters: sign-up and sign-in. Goes in its OWN new project (Slotz Promoters).
+   Script Properties: SHEET_LINK = the link to your tickets Google Sheet.
+   Then run promoterSetup once. */
+
+const TAB = 'Promoter Accounts';
+const HEAD = ['Email', 'Code', 'Salt', 'Password hash', 'Token hash', 'Token expires', 'Created',
+  'Name', 'Phone', 'WhatsApp', 'Campus or city', 'Social handle', 'Photo',
+  'Bank', 'Account number', 'Account name'];
+
+function promoterSetup() {
+  tab_();
+  eventsCol_();
+  endedCol_();
+  payTab_();
+  console.log('Ready. Emails left today: ' + MailApp.getRemainingDailyQuota());
+}
+
+function tab_() {
+  const link = PropertiesService.getScriptProperties().getProperty('SHEET_LINK') || '';
+  const m = link.match(/\/d\/([\w-]+)/);
+  const ss = SpreadsheetApp.openById(m ? m[1] : link.trim());
+  let s = ss.getSheetByName(TAB);
+  if (!s) {
+    s = ss.insertSheet(TAB);
+    s.appendRow(HEAD);
+    s.setFrozenRows(1);
+  }
+  s.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
+  return s;
+}
+
+function doPost(e) {
+  let out;
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const email = String(b.email || '').trim().toLowerCase();
+    if (b.action === 'me') out = me_(String(b.token || ''));
+    else if (b.action === 'saveProfile') out = saveProfile_(b);
+    else if (b.action === 'withdraw') out = withdraw_(b);
+    else if (b.action === 'savePayout') out = savePayout_(b);
+    else if (b.action === 'sales') out = sales_(String(b.token || ''));
+    else if (!/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) out = fail_('Enter a valid email.');
+    else if (b.action === 'sendCode') out = sendCode_(email);
+    else if (b.action === 'setPassword') out = setPassword_(email, String(b.code || ''), String(b.password || ''));
+    else if (b.action === 'signIn') out = signIn_(email, String(b.password || ''));
+    else out = fail_('Unknown action.');
+  } catch (err) {
+    console.error(err);
+    out = fail_('Something went wrong. Try again.');
+  }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function fail_(msg) { return { ok: false, error: msg }; }
+
+/* Counts tries, so codes and passwords cannot be guessed over and over. */
+function tooMany_(key, max, seconds) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(n), seconds);
+  return n > max;
+}
+
+function sendCode_(email) {
+  if (tooMany_('send_' + email, 3, 600)) return fail_('Too many codes. Wait 10 minutes.');
+  const code = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 1000000);
+  const pin = ('000000' + code).slice(-6);
+  CacheService.getScriptCache().put('pin_' + email, pin, 600);
+  CacheService.getScriptCache().remove('try_' + email);
+  MailApp.sendEmail(email, pin + ' is your Slotz code',
+    'Your code is ' + pin + '. It works for 10 minutes. If you did not ask for it, ignore this email.',
+    { name: 'Slotz', htmlBody: codeEmail_(pin) });
+  return { ok: true };
+}
+
+function setPassword_(email, code, password) {
+  if (tooMany_('try_' + email, 5, 600)) return fail_('Too many tries. Ask for a new code.');
+  const cache = CacheService.getScriptCache();
+  if (!code || cache.get('pin_' + email) !== code) return fail_('That code is wrong or has expired.');
+  if (password.length < 8) return fail_('Use at least 8 characters.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const s = tab_(), rows = s.getDataRange().getValues();
+    let i = find_(rows, email);
+    if (i < 0) {
+      let promo;
+      do {
+        promo = (email.replace(/[^a-z]/g, '') + 'slz').slice(0, 3).toUpperCase() + '-' +
+          Utilities.getUuid().slice(0, 4).toUpperCase();
+      } while (rows.some(function (r) { return r[1] === promo; }));
+      s.appendRow([email, promo, '', '', '', '', new Date()]);
+      rows.push([email, promo]);
+      i = rows.length - 1;
+    }
+    const salt = Utilities.getUuid();
+    s.getRange(i + 1, 3, 1, 2).setValues([[salt, hash_(password, salt)]]);
+    cache.remove('pin_' + email);
+    cache.remove('login_' + email);
+    return session_(s, i, email, rows[i]);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function signIn_(email, password) {
+  if (tooMany_('login_' + email, 5, 900)) return fail_('Too many tries. Wait 15 minutes or reset your password.');
+  const s = tab_(), rows = s.getDataRange().getValues();
+  const i = find_(rows, email);
+  if (i < 0 || hash_(password, rows[i][2]) !== rows[i][3]) return fail_('Wrong email or password.');
+  CacheService.getScriptCache().remove('login_' + email);
+  return session_(s, i, email, rows[i]);
+}
+
+function me_(token) {
+  const rows = tab_().getDataRange().getValues();
+  const h = hash_(token, 'token');
+  for (let i = 1; i < rows.length; i++) {
+    if (token && rows[i][4] === h && new Date(rows[i][5]) > new Date()) {
+      return { ok: true, email: rows[i][0], code: rows[i][1], profile: profile_(rows[i]) };
+    }
+  }
+  return fail_('Please sign in again.');
+}
+
+function find_(rows, email) {
+  for (let i = 1; i < rows.length; i++) if (rows[i][0] === email) return i;
+  return -1;
+}
+
+function session_(s, i, email, row) {
+  const token = Utilities.getUuid() + Utilities.getUuid();
+  s.getRange(i + 1, 5, 1, 2).setValues([[hash_(token, 'token'), new Date(Date.now() + 7 * 864e5)]]);
+  return { ok: true, email: email, code: row[1], token: token, profile: profile_(row) };
+}
+
+function hash_(text, salt) {
+  let v = salt + text;
+  for (let n = 0; n < 500; n++) {
+    v = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, v + salt));
+  }
+  return v;
+}
+
+function bigCode_(value, spacing) {
+  return '<div style="margin:20px 0;padding:18px;background:#f6f3ff;border:2px dashed #6a3cf0;border-radius:16px;font-size:34px;font-weight:bold;letter-spacing:' + spacing + 'px;color:#3d2599">' + value + '</div>';
+}
+
+function emailShell_(title, inner) {
+  return '<div style="background:#efedf7;padding:28px 12px;font-family:Arial,Helvetica,sans-serif">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:440px;margin:auto;background:#ffffff;border-radius:18px;overflow:hidden">' +
+    '<tr><td style="background:#1b1640;padding:22px 28px;color:#ffffff;font-size:22px;font-weight:bold">Slotz<span style="color:#ff5c6c">.</span></td></tr>' +
+    '<tr><td style="height:4px;background:#6a3cf0;background-image:linear-gradient(90deg,#6a3cf0,#ff6b6e)"></td></tr>' +
+    '<tr><td style="padding:28px;color:#3b3752;text-align:center;font-size:15px;line-height:1.6">' +
+    '<div style="font-size:22px;font-weight:bold;color:#14122b;margin-bottom:10px">' + title + '</div>' + inner + '</td></tr>' +
+    '<tr><td style="background:#faf9fe;padding:18px 28px;color:#817d99;text-align:center;font-size:12px;line-height:1.7">' +
+    'Need help? getslotz.ng@gmail.com<br>Slotz: event tickets, checked at the gate.</td></tr></table></div>';
+}
+
+function codeEmail_(pin) {
+  return emailShell_('Confirm your email', 'Enter this code to continue.' + bigCode_(pin, 8) +
+    'It works for <b>10 minutes</b>. Never share it with anyone.<br><span style="font-size:13px;color:#817d99">Did not ask for it? Ignore this email.</span>');
+}
+
+/* Run this to see both designs in your own inbox. */
+function testEmail() {
+  const me = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(me, '482913 is your Slotz code', 'Sample', { name: 'Slotz', htmlBody: codeEmail_('482913') });
+  welcome_(me, 'Sample Promoter', 'SAM-1A2B');
+}
+
+function profile_(r) {
+  return { name: String(r[7] || ''), phone: String(r[8] || ''), whatsapp: String(r[9] || ''),
+    campus: String(r[10] || ''), social: String(r[11] || ''), photo: String(r[12] || ''),
+    bank: String(r[13] || ''), account: String(r[14] || ''), accountName: String(r[15] || '') };
+}
+
+function saveProfile_(b) {
+  const token = String(b.token || '');
+  const s = tab_(), rows = s.getDataRange().getValues(), h = hash_(token, 'token');
+  let i = 1;
+  while (i < rows.length && !(token && rows[i][4] === h && new Date(rows[i][5]) > new Date())) i++;
+  if (i === rows.length) return fail_('Please sign in again.');
+
+  const text = function (v) { return String(v || '').replace(/^[\s=+\-@]+/, '').trim().slice(0, 60); };
+  const num = function (v) { return String(v || '').replace(/[^0-9+]/g, '').slice(0, 15); };
+  const name = text(b.name), phone = num(b.phone), wa = num(b.whatsapp);
+  if (name.length < 3) return fail_('Enter your full name.');
+  if (phone.length < 10 || wa.length < 10) return fail_('Enter your phone and WhatsApp numbers.');
+
+  let photo = String(b.photo || '');
+  if (!(photo.length < 45000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo))) {
+    photo = String(rows[i][12] || '');
+  }
+  const first = !rows[i][7];
+  const values = [name, phone, wa, text(b.campus), text(b.social).replace(/^@/, ''), photo];
+  s.getRange(i + 1, 8, 1, 6).setNumberFormat('@').setValues([values]);
+  if (first) welcome_(rows[i][0], name, rows[i][1]);
+  return { ok: true, email: rows[i][0], code: rows[i][1],
+    profile: profile_(rows[i].slice(0, 7).concat(values, rows[i].slice(13, 16))) };
+}
+
+function welcome_(email, name, promo) {
+  const first = name.split(' ')[0].replace(/[<>&"]/g, '');
+  try {
+    MailApp.sendEmail(email, 'Welcome to Slotz Promoters',
+      'Welcome ' + first + '. Your personal code is ' + promo + '.',
+      { name: 'Slotz', htmlBody: emailShell_('Welcome, ' + first + '.',
+        'Your promoter account is ready. This is your personal code:' + bigCode_(promo, 4) +
+        'Keep it safe. We will let you know when sales tracking is on.') });
+  } catch (err) { console.error(err); }
+}
+
+/* Organisers opt in: type yes under "Promoters" beside their event in the Events tab. */
+function eventsCol_() {
+  const s = tab_().getParent().getSheetByName('Events');
+  const head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0]
+    .map(function (h) { return String(h).trim().toLowerCase(); });
+  let col = head.indexOf('promoters');
+  if (col < 0) { col = head.length; s.getRange(1, col + 1).setValue('Promoters'); }
+  let name = -1;
+  ['event', 'event name', 'name', 'title'].forEach(function (n) { if (name < 0) name = head.indexOf(n); });
+  for (let i = 0; name < 0 && i < head.length; i++) if (/event|name|title/.test(head[i])) name = i;
+  return { sheet: s, name: Math.max(name, 0), on: col };
+}
+
+function commission_(price) {
+  if (price < 1000) return 0;
+  if (price < 2000) return 80;
+  if (price < 5000) return 150;
+  if (price < 10000) return 300;
+  if (price < 20000) return 600;
+  if (price < 50000) return 1200;
+  return 3000;
+}
+
+function sales_(token) {
+  const me = me_(token);
+  if (!me.ok) return me;
+  const ev = eventsCol_(), open = {};
+  ev.sheet.getDataRange().getValues().slice(1).forEach(function (r) {
+    if (/^yes$/i.test(String(r[ev.on]).trim())) open[String(r[ev.name]).trim().toLowerCase()] = true;
+  });
+
+  const rows = tab_().getParent().getSheetByName('Tickets').getDataRange().getValues();
+  const head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return head.indexOf(n); };
+  const list = [], week = [0, 0, 0, 0, 0, 0, 0];
+  let tickets = 0, total = 0, earned = 0, released = 0;
+  const ended = endedEvents_(ev);
+  rows.slice(1).forEach(function (r) {
+    const event = String(r[col('event')]).trim();
+    const paid = Number(r[col('amount paid')]) || 0;
+    const qty = Number(r[col('admits')]) || 1;
+    if (String(r[col('promoter')]).trim().toUpperCase() !== me.code) return;
+    if (String(r[col('status')]).trim().toUpperCase() !== 'VALID' || !paid || !open[event.toLowerCase()]) return;
+    if (String(r[col('email')]).trim().toLowerCase() === me.email) return; // own purchase
+    const unit = paid / qty;
+    const price = unit >= 1100 ? unit - 100 : unit; // takes off the Slotz fee
+    const money = commission_(price) * qty;
+    if (!money) return;
+    tickets += qty;
+    const ago = Math.floor((Date.now() - new Date(r[col('time')]).getTime()) / 864e5);
+    if (ago >= 0 && ago < 7) week[6 - ago] += qty;
+    total += paid;
+    earned += money;
+    if (ended[event.toLowerCase()]) released += money;
+    list.push({ event: event, type: String(r[col('ticket')]), qty: qty, earned: money });
+  });
+  const taken = taken_(me.code);
+  return { ok: true, available: Math.max(0, released - taken.paid - taken.waiting), pending: earned - released,
+    withdrawn: taken.paid, requested: taken.waiting, tickets: tickets, sales: total, earned: earned, list: list.reverse().slice(0, 30), week: week, events: events_(ev) };
+}
+
+function savePayout_(b) {
+  const token = String(b.token || '');
+  const s = tab_(), rows = s.getDataRange().getValues(), h = hash_(token, 'token');
+  let i = 1;
+  while (i < rows.length && !(token && rows[i][4] === h && new Date(rows[i][5]) > new Date())) i++;
+  if (i === rows.length) return fail_('Please sign in again.');
+
+  const text = function (v) { return String(v || '').replace(/^[\s=+\-@]+/, '').trim().slice(0, 80); };
+  const bank = text(b.bank), name = text(b.accountName), account = String(b.account || '');
+  if (!bank || !name || !/^\d{10}$/.test(account)) return fail_('Check your bank, number and name.');
+  s.getRange(i + 1, 14, 1, 3).setNumberFormat('@').setValues([[bank, account, name]]);
+
+  try {
+    MailApp.sendEmail(rows[i][0], 'Your Slotz payout account changed',
+      'Your payout account was changed. If this was not you, reset your password and contact getslotz.ng@gmail.com.',
+      { name: 'Slotz', htmlBody: emailShell_('Payout account saved',
+        'Your earnings will go to the account ending <b>' + account.slice(-4) + '</b>.<br><br>Not you? Reset your password and email us.') });
+  } catch (err) { console.error(err); }
+  const row = rows[i].slice(0, 13);
+  while (row.length < 13) row.push('');
+  return { ok: true, email: rows[i][0], code: rows[i][1], profile: profile_(row.concat([bank, account, name])) };
+}
+
+/* Events whose organiser said yes, with the lowest commission on offer. */
+function events_(ev) {
+  const rows = ev.sheet.getDataRange().getValues();
+  const t = rows[0].map(function (h) { return String(h).trim().toLowerCase(); }).indexOf('tickets');
+  return rows.slice(1).filter(function (r) { return /^yes$/i.test(String(r[ev.on]).trim()); })
+    .map(function (r) {
+      const prices = (String(r[t] || '').match(/:\s*\D?[\d,]+/g) || [])
+        .map(function (m) { return Number(m.replace(/\D/g, '')); })
+        .filter(function (n) { return n >= 1000; });
+      return { name: String(r[ev.name]), earn: prices.length ? commission_(Math.min.apply(null, prices)) : 0 };
+    }).filter(function (x) { return x.earn; });
+}
+
+/* Run this in the editor: the log says why each promoter sale counts or not. */
+function checkSales() {
+  const ev = eventsCol_(), data = ev.sheet.getDataRange().getValues(), open = {};
+  data.slice(1).forEach(function (r) {
+    if (/^yes$/i.test(String(r[ev.on]).trim())) open[String(r[ev.name]).trim().toLowerCase()] = true;
+  });
+  console.log('Event names are read from the column headed: ' + data[0][ev.name]);
+  console.log('Open events: ' + Object.keys(open).join(' | '));
+
+  const rows = tab_().getParent().getSheetByName('Tickets').getDataRange().getValues();
+  const head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  rows.forEach(function (r, i) {
+    const get = function (n) { return String(r[head.indexOf(n)]).trim(); };
+    const code = get('promoter');
+    if (!i || !code) return;
+    const paid = Number(get('amount paid')) || 0, qty = Number(get('admits')) || 1;
+    const why = get('status') !== 'VALID' ? 'Status is not VALID'
+      : !paid ? 'Amount paid is empty or 0'
+      : !open[get('event').toLowerCase()] ? 'Event "' + get('event') + '" does not match an open event'
+      : paid / qty < 1000 ? 'Ticket is under 1000'
+      : 'COUNTS for ' + code.toUpperCase();
+    console.log('Row ' + (i + 1) + ': ' + why);
+  });
+}
+
+/* After an event has happened, type yes under "Ended" in the Events tab.
+   Only then can promoters withdraw what they earned on it. */
+function endedCol_() {
+  const s = eventsCol_().sheet;
+  const head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0]
+    .map(function (h) { return String(h).trim().toLowerCase(); });
+  let col = head.indexOf('ended');
+  if (col < 0) { col = head.length; s.getRange(1, col + 1).setValue('Ended'); }
+  return col;
+}
+
+function endedEvents_(ev) {
+  const col = endedCol_(), out = {};
+  ev.sheet.getDataRange().getValues().slice(1).forEach(function (r) {
+    if (/^yes$/i.test(String(r[col]).trim())) out[String(r[ev.name]).trim().toLowerCase()] = true;
+  });
+  return out;
+}
+
+function payTab_() {
+  const ss = tab_().getParent();
+  let s = ss.getSheetByName('Withdrawals');
+  if (!s) {
+    s = ss.insertSheet('Withdrawals');
+    s.appendRow(['Date', 'Email', 'Code', 'Name', 'Amount', 'Bank', 'Account number', 'Account name', 'Status']);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+/* Status: PENDING until you send the money, then type PAID. REJECTED returns it. */
+function taken_(promo) {
+  let paid = 0, waiting = 0;
+  payTab_().getDataRange().getValues().slice(1).forEach(function (r) {
+    if (r[2] !== promo) return;
+    const status = String(r[8]).trim().toUpperCase(), amount = Number(r[4]) || 0;
+    if (status === 'PAID') paid += amount;
+    else if (status !== 'REJECTED') waiting += amount;
+  });
+  return { paid: paid, waiting: waiting };
+}
+
+function withdraw_(b) {
+  const token = String(b.token || '');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const me = sales_(token);
+    if (!me.ok) return me;
+    const rows = tab_().getDataRange().getValues(), h = hash_(token, 'token');
+    let i = 1;
+    while (rows[i][4] !== h) i++;
+    const r = rows[i], email = r[0];
+    if (tooMany_('wd_' + email, 5, 900)) return fail_('Too many tries. Wait 15 minutes.');
+    if (hash_(String(b.password || ''), r[2]) !== r[3]) return fail_('Wrong password.');
+    if (!r[13] || !r[14]) return fail_('Add your payout account first.');
+    const amount = Math.floor(Number(b.amount));
+    if (!(amount >= 100)) return fail_('The smallest withdrawal is 100 naira.');
+    if (amount > me.available) return fail_('That is more than your available balance.');
+
+    const s = payTab_(), line = s.getLastRow() + 1;
+    s.getRange(line, 7).setNumberFormat('@');
+    s.getRange(line, 1, 1, 9).setValues([[new Date(), email, r[1], r[7], amount, r[13], String(r[14]), r[15], 'PENDING']]);
+    SpreadsheetApp.flush();
+    try {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Withdrawal request: N' + amount + ' from ' + r[1],
+        'Open the Withdrawals tab to pay it, then type PAID in Status.');
+      MailApp.sendEmail(email, 'Withdrawal request received', 'We received your request for N' + amount + '.',
+        { name: 'Slotz', htmlBody: emailShell_('Request received', 'Your withdrawal of <b>N' + amount +
+          '</b> is being processed.<br><br>Did not ask for it? Reset your password and email us.') });
+    } catch (err) { console.error(err); }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
