@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Slotz admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#231f47;--m:#bbb6d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(90% 40% at 100% 0,#3f2794,#0000 70%),radial-gradient(80% 40% at 0 40%,#6a2746cc,#0000 70%),#110f2a;color:#fff;font:500 14px/1.45 Figtree,system-ui,sans-serif}
+main,section.lock{max-width:400px;margin:auto;padding:20px 18px 100px}
+h1,h2,.u{font-family:Unbounded,system-ui,sans-serif;font-weight:600}h1{font-size:22px}h2{font-size:15px;margin:26px 0 10px}small{color:var(--m);display:block}
+button,input{font:700 14px Figtree,sans-serif;color:#fff;border:0;border-radius:30px;padding:13px 18px;cursor:pointer}
+input{width:100%;background:var(--c);margin:20px 0 10px}.go{width:100%;background:linear-gradient(90deg,#6a3cf0,#9366ff)}
+.hd{display:flex;justify-content:space-between;align-items:center}.hd i,.lg i{font-style:normal;color:#ff5c6c}.hd button{background:var(--c);padding:8px 14px}
+.flip{perspective:1200px;margin-top:16px}.faces{display:grid;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .7s}.flip.on .faces{transform:rotateY(180deg)}
+.pl{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px;border-radius:16px;border:1px solid #ffffff33;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(90% 90% at 100% 0,#4a2f9e,#0000 70%),radial-gradient(80% 80% at 0 100%,#6a2746,#0000 70%),#1b1640;box-shadow:0 18px 30px #0009}.rear{transform:rotateY(180deg)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:10px;letter-spacing:.22em;color:#d6d1f5}.chip{width:42px;height:31px;border-radius:7px;background:linear-gradient(135deg,#f7e3a1,#c79a3a 55%,#f1d58a)}.amt{font-size:28px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.three div{border-radius:18px;padding:12px}.three small{color:#ffffffd9;font-size:11.5px}.three b{font-size:15px}
+.a{background:linear-gradient(140deg,#6a3cf0,#9366ff)}.b{background:linear-gradient(140deg,#e8455f,#ff8a66)}.g{background:linear-gradient(140deg,#0e9163,#19c48a)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.box{background:var(--c);border-radius:22px;padding:14px 16px}.box b.u{font-size:17px}
+.row{display:flex;gap:12px;align-items:center;background:var(--c);border-radius:18px;padding:13px 14px;margin-bottom:8px}.row>div:nth-child(2){flex:1;min-width:0}.row i{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:700;background:linear-gradient(135deg,#6a3cf0,#ff8a66)}
+.bars{display:flex;gap:5px;align-items:flex-end;height:90px}.bars u{flex:1;height:5px;border-radius:6px;background:#6a3cf0}.bars u:nth-child(13){height:100%;background:linear-gradient(#ff8a66,#6a3cf0)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#17142f;border-top:1px solid #ffffff14;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}nav button{flex:1;max-width:100px;background:none;color:var(--m);font-size:12px}nav button.on{color:#c8f250}
+.pl{position:relative;overflow:hidden}.pl:after{content:"";position:absolute;inset:-60% -30%;pointer-events:none;background:linear-gradient(115deg,#0000 43%,#ffffff24 50%,#0000 57%);animation:sh 5s ease-in-out infinite}@keyframes sh{0%,40%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
+.three div,.two .box,.row,.box{box-shadow:0 10px 22px #0004,inset 0 1px 0 #ffffff14}.three svg{width:30px;height:30px;padding:6px;border-radius:11px;background:#ffffff2b;margin-bottom:10px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.three b{display:block;font:600 14px Unbounded,system-ui}
+.row{border:1px solid #ffffff12}.bars u{background:linear-gradient(#9366ff,#6a3cf0)}
+.split{display:flex;align-items:center;gap:18px}.dn{width:90px;height:90px;flex:none;border-radius:50%;background:radial-gradient(var(--c) 57%,#0000 58%),conic-gradient(#c8f250 0 7%,#8b66ff 0)}.split p{display:flex;justify-content:space-between;color:var(--m);margin:6px 0}.split b{color:#fff}
+.req{background:linear-gradient(var(--c),var(--c)) padding-box,linear-gradient(135deg,#ffb020,#ff5c6c) border-box;border:1.5px solid transparent;border-radius:22px;padding:14px 16px;margin-bottom:10px}.acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1;padding:11px;background:#ffffff14}.acts .ok{background:linear-gradient(135deg,#0e9163,#19c48a)}
+nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px}@media(prefers-reduced-motion:reduce){.pl:after{animation:none}}
+#events .row{cursor:pointer}.ring{width:110px;height:110px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 18px Unbounded,system-ui}.prog{height:8px;border-radius:8px;background:#0005;margin:8px 0 2px}.prog u{display:block;height:100%;border-radius:8px;background:#c8f250}
+label{display:block;color:var(--m);margin:18px 0 6px}#login input{margin-top:0}main{padding-bottom:100px}.logo{font:600 22px Unbounded,system-ui}.logo b{color:#ff5c6c}.muted{color:var(--m);font-size:13px}
+.card{background:var(--c);border-radius:22px;padding:6px 16px}.card .it{padding:12px 0;border-bottom:1px solid #ffffff12}.it strong{display:flex;justify-content:space-between;gap:10px}.it span{color:var(--m);font-size:12.5px;overflow-wrap:anywhere}.ok{color:#2fd08a!important}.bad{color:#ff8a66!important}
+#ev .it{cursor:pointer}#ev .it strong:after{content:"›";color:var(--m)}.alt{width:100%;margin-top:10px;background:var(--c)}.go{display:block}.msg{margin-top:14px;text-align:center}.chart{display:flex;gap:5px;align-items:flex-end;height:90px}.chart .bar{flex:1;border-radius:6px;background:linear-gradient(#9366ff,#6a3cf0);margin:0;height:5px}.lab{display:flex;justify-content:space-between;color:var(--m);font-size:12px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+<p class="logo">Slotz<b>.</b> admin</p>
+<div id="login">
+  <label for="key">Admin key</label>
+  <input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="go" id="go">Open admin dashboard</button>
+</div>
+<div class="msg" id="msg" hidden></div>
+<div id="dash" hidden>
+  <p class="muted" id="upd" style="margin:6px 0 0"></p>
+  <section id="home"><div class="flip" id="fp"><div class="faces">
+<div class="pl"><div class="line"><span class="u">Slotz<span style="color:#ff5c6c">.</span></span><span class="tag">ADMIN PASS</span></div><span class="chip"></span><div><small>Slotz earnings (fees)</small><div class="u amt" id="fees"></div></div><div class="line"><small>Total collected</small><b id="col"></b></div></div>
+<div class="pl rear"><span class="tag">AFTER PROMOTERS</span><div><small>Your earnings after promoters</small><div class="u amt" id="net"></div></div><div class="line"><small>Promoter commission</small><b id="com"></b></div></div></div></div>
+<button class="alt" id="turn">Flip card ↻</button><div id="kp"></div>
+<h2>Where the money goes</h2><div class="box split"><div class="dn" id="dn"></div><div style="flex:1" id="mon"></div></div>
+<h2>Last 14 days</h2><div class="card" style="padding:14px"><div class="chart" id="ch"></div><div class="lab"><span id="l1"></span><span id="l2"></span></div></div>
+<h2 id="rh">Needs attention</h2><div class="card" id="rv"></div><button class="alt" id="ref">Refresh</button><button class="alt" id="out">Sign out</button></section>
+<section id="payx" hidden><h2>Payouts owed</h2><div class="card" id="pay"></div><p class="muted" id="un"></p><button class="alt" id="csv">Download payouts (CSV)</button></section>
+<section id="evx" hidden><h2>Events</h2><div class="card" id="ev"></div></section>
+<section id="det" hidden></section>
+<section id="pro" hidden><h2>Withdrawal requests</h2><div id="wr"></div><h2>Promoters</h2><div id="pr"></div></section>
+</div>
+</main>
+<nav id="nav" hidden><button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Overview</button><button data-p="payx"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6zM5 10v8M12 10v8M19 10v8M3 21h18"/></svg>Payouts</button><button data-p="evx"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Events</button><button data-p="pro"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Promoters</button></nav>
+
+<script>
+(function(){
+var API=window.SLOTZ_API||"",ok=/^https:\/\/script\.google\.com\//.test(API),data=null,timer=null;
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function n(v){return"\u20A6"+Number(v||0).toLocaleString("en-NG")}
+function say(t,bad){var m=$("msg");m.className="msg"+(bad?" bad":"");m.textContent=t;m.hidden=!t}
+try{$("key").value=sessionStorage.getItem("slotz-admin")||""}catch(e){}
+function tile(c,l,v){return'<div class="'+c+'"><small>'+l+'</small><b>'+v+'</b></div>'}
+var P="https://script.google.com/macros/s/AKfycbxCxafOCAUgr2NP927xjnhO0WwRdFxSrUZcwv24F5l6te5QX614mdMp8YsRkbQcffJC/exec";
+function tab(p){["home","payx","evx","det","pro"].forEach(function(i){$(i).hidden=i!==p});document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p===(p==="det"?"evx":p))});scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){tab(b.dataset.p)}});$("turn").onclick=function(){$("fp").classList.toggle("on")};
+function promo(extra){
+  var body={action:"adminData",key:$("key").value.trim()};for(var i in extra)body[i]=extra[i];
+  fetch(P,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){$("wr").innerHTML='<p class="muted">'+esc(d.error)+'</p>';return}
+    $("wr").innerHTML=d.requests.length?d.requests.map(function(q,i){return'<div class="req"><div class="line"><div><b>'+esc(q.name)+'</b><small>'+esc(q.code)+'</small></div><b class="u">'+n(q.amount)+'</b></div><p class="muted">'+esc(q.bank)+'<br><b>'+esc(q.account)+'</b> · '+esc(q.accountName)+'</p><div class="acts"><button class="ok2" data-i="'+i+'" data-s="PAID">Mark paid</button><button data-i="'+i+'" data-s="REJECTED">Reject</button></div></div>'}).join(""):'<p class="muted">No requests waiting.</p>';
+    $("wr").querySelectorAll("button").forEach(function(b){b.onclick=function(){
+      if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to confirm";return}
+      b.disabled=true;var q=d.requests[b.dataset.i];promo({action:"adminMark",row:q.row,code:q.code,amount:q.amount,status:b.dataset.s})}});
+    $("pr").innerHTML=d.promoters.length?'<div class="card">'+d.promoters.map(function(p){return row(esc(p.name),n(p.earned),esc(p.code)+" · "+p.tickets+" tickets · paid "+n(p.paid)+(p.campus?" · "+esc(p.campus):""))}).join("")+'</div>':'<p class="muted">No promoters yet.</p>';
+  }).catch(function(){$("wr").innerHTML='<p class="muted">Could not load promoters.</p>'})}
+function detail(i){
+  var e=data.events[i],o=data.organizers.filter(function(x){return String(x.event).toLowerCase()===String(e.event).toLowerCase()})[0],pc=e.people?Math.round(e.inside/e.people*100):0;
+  $("det").innerHTML='<button class="alt" id="bk">‹ All events</button><h2 style="font-size:20px">'+esc(e.event)+'</h2><small>'+(o?"By "+esc(o.org):"")+(e.last?" · last sale "+esc(e.last):"")+'</small><div class="three">'+tile("a","Tickets sold",Number(e.tickets))+tile("b","People",Number(e.people))+tile("g","Collected",n(e.collected))+'</div><h2>Turnout</h2><div class="box split"><div class="ring" style="background:radial-gradient(var(--c) 58%,#0000 59%),conic-gradient(#c8f250 '+pc+'%,#ffffff1f 0)">'+pc+'%</div><div><b>'+Number(e.inside)+' of '+Number(e.people)+'</b><small>people checked in</small></div></div><h2>Money</h2><div class="box split"><div style="flex:1"><p>Organiser share<b>'+n(e.collected-e.fees)+'</b></p><p>Slotz fees<b>'+n(e.fees)+'</b></p><p>Average per ticket<b>'+n(e.tickets?Math.round(e.collected/e.tickets):0)+'</b></p>'+(o?'<p>Still owed<b>'+n(o.balance)+'</b></p>':'')+'</div></div>';
+  tab("det");$("bk").onclick=function(){tab("evx")}}
+function row(a,b,c){return'<div class="it"><strong><span style="color:inherit;font-size:inherit">'+a+'</span><span style="color:inherit;font-size:inherit">'+b+'</span></strong>'+(c?'<span>'+c+'</span>':'')+'</div>'}
+function show(d){
+  data=d;var t=d.totals;
+  $("login").hidden=true;$("dash").hidden=$("nav").hidden=false;say("");promo();
+  $("upd").textContent="Updated "+new Date().toLocaleTimeString("en-NG",{hour:"numeric",minute:"2-digit"});
+  $("fees").textContent=n(t.fees);$("col").textContent=n(t.collected);$("net").textContent=n(t.net);$("com").textContent=n(t.commission);
+  $("kp").innerHTML='<div class="three">'+tile("a","Collected",n(t.collected))+tile("b","Owed to organisers",n(t.balance))+tile("g","Tickets ("+Number(t.people)+" people)",Number(t.tickets))+'</div><div class="two"><div class="box"><small>Today</small><b class="u">'+n(d.today.collected)+'</b><small>'+Number(d.today.tickets)+' tickets</small></div><div class="box"><small>Last 7 days</small><b class="u">'+n(d.week.collected)+'</b><small>'+Number(d.week.tickets)+' tickets</small></div></div>';
+  var all=t.balance+t.fees+t.commission||1,a1=t.fees/all*100;$("dn").style.background="radial-gradient(var(--c) 57%,#0000 58%),conic-gradient(#c8f250 "+a1+"%,#ff5c6c 0 "+(a1+t.commission/all*100)+"%,#8b66ff 0)";
+  $("mon").innerHTML="<p>Organisers<b>"+n(t.balance)+'</b></p><p style="color:#c8f250">Your fees<b>'+n(t.fees)+'</b></p><p style="color:#ff5c6c">Promoters<b>'+n(t.commission)+"</b></p>";
+  $("pay").innerHTML=d.organizers.length?d.organizers.map(function(o){
+    return row(esc(o.org)+(o.active?"":" (off)"),'<span class="'+(o.balance>0?"bad":"ok")+'" style="font-size:inherit">'+n(o.balance)+'</span>',esc(o.event)+" \u00B7 sales "+n(o.sales)+" \u00B7 paid "+n(o.paid)+" \u00B7 "+(o.signed?'<span class="ok">agreement signed by '+esc(o.signed)+'</span>':'<span class="bad">agreement not signed</span>'))
+  }).join(""):'<p class="muted">No organizers added yet.</p>';
+  $("un").textContent=d.unassigned.length?"No organizer row for: "+d.unassigned.join(", ")+". Add them in the Organizers tab so their payouts show here.":"";
+  $("ev").innerHTML=d.events.length?d.events.map(function(e){
+    return row(esc(e.event),n(e.collected),e.tickets+" tickets \u00B7 "+e.people+" people \u00B7 "+e.inside+" checked in \u00B7 fees "+n(e.fees)+(e.last?" \u00B7 last sale "+esc(e.last):""))
+  }).join(""):'<p class="muted">No tickets sold yet.</p>';
+  $("ev").querySelectorAll(".it").forEach(function(el,i){el.onclick=function(){detail(i)}});
+  var mx=Math.max.apply(null,d.days.map(function(x){return x.collected}))||1;
+  $("ch").innerHTML=d.days.map(function(x){return'<div class="bar" style="height:'+Math.max(2,Math.round(x.collected/mx*100))+'%" title="'+esc(x.d)+": "+x.tickets+' tickets, '+n(x.collected)+'"></div>'}).join("");
+  $("l1").textContent=d.days[0].d;$("l2").textContent=d.days[d.days.length-1].d;
+  $("rh").textContent="Needs attention ("+t.review+")";
+  $("rv").innerHTML=d.review.length?d.review.map(function(r){return row(esc(r.name)+" \u00B7 "+esc(r.no),n(r.amount),esc(r.event)+" \u00B7 "+esc(r.phone)+" \u00B7 "+esc(r.time)+" \u00B7 paid but ticket needs a check")}).join(""):'<p class="muted">Nothing needs attention. No tickets are stuck in review.</p>'
+}
+function load(quiet){
+  if(!ok){say("Could not connect. Try again later.",true);return}
+  var k=$("key").value.trim();if(!k){say("Enter your admin key.",true);return}
+  if(!quiet){$("go").disabled=true;say("Loading\u2026")}
+  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"admin",key:k})})
+   .then(function(r){return r.json()}).then(function(d){
+     $("go").disabled=false;
+     if(d.result==="denied"){if(!quiet)say("Wrong admin key.",true);return}
+     if(d.result==="admin"){try{sessionStorage.setItem("slotz-admin",k)}catch(e){}show(d);if(!timer)timer=setInterval(function(){if(!document.hidden&&data)load(true)},120000);return}
+     if(!quiet)say("Could not load the dashboard. Please try again.",true)
+   }).catch(function(){$("go").disabled=false;if(!quiet)say("Could not connect. Check your network and try again.",true)})
+}
+function csv(){
+  if(!data)return;
+  function c(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+  var r=[["Organizer","Event","Active","Ticket sales","Paid out","Balance owed","Agreement signed by"]].concat(data.organizers.map(function(o){return[o.org,o.event,o.active?"YES":"NO",o.sales,o.paid,o.balance,o.signed]}));
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+r.map(function(x){return x.map(c).join(",")}).join("\n")],{type:"text/csv"}));a.download="slotz-payouts.csv";document.body.appendChild(a);a.click();a.remove()
+}
+$("go").onclick=function(){load(false)};$("key").onkeydown=function(e){if(e.key==="Enter")load(false)};
+$("ref").onclick=function(){load(false)};$("csv").onclick=csv;
+$("out").onclick=function(){data=null;try{sessionStorage.removeItem("slotz-admin")}catch(e){}$("key").value="";$("dash").hidden=$("nav").hidden=true;$("login").hidden=false;tab("home");$("wr").innerHTML=$("pr").innerHTML="";say("")};
+try{if($("key").value)load(false)}catch(e){}
+})();
+</script>
+</body>
+</html>
